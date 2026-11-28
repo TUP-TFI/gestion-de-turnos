@@ -108,6 +108,15 @@ El color de acción de la página pública `/{slug}` es el `primaryColor` de la 
 
 El color de texto sobre ese fondo es blanco si su contraste llega a 4.5 (AA de WCAG); si no, el que tenga más contraste entre blanco y negro (`lib/companyTheme.ts`). Los botones sobre la banda son compactos (32px), con borde (40 %) y fondo (10 %, 20 % al pasar el mouse) translúcidos del color de texto de la banda, y el texto de ese mismo color (`COMPANY_BAND_BUTTON_CLASSES`). Como ese color ya contrasta con el de la empresa, el botón se distingue sobre colores oscuros y claros. Un contador dentro de uno de esos botones (turnos pendientes en "Mis turnos") invierte los colores: fondo del color del texto y texto del color de la empresa (`COMPANY_BAND_BADGE_CLASSES`). Sin pendientes, no se muestra. El acento solo va en el botón principal, los elementos elegidos, la acción de elegir de cada tarjeta de servicio y la banda del encabezado. Debajo de la banda, el selector va a la izquierda y el horario de atención en una card a la derecha (en mobile, abajo). Cada paso del selector es una card con su número (`STEP_NUMBER_CLASSES`, círculo `ink` de 24px) delante del título: 1 "Elegí un servicio" y 2 "Elegí día y horario". La banda es angosta: logo, nombre y rubro a la izquierda, y las acciones a la derecha, que pasan abajo si no entran. La descripción va debajo de la banda.
 
+## 11b. Banda compartida y "Mis turnos"
+
+La banda de la empresa es el componente `CompanyBand`, que usan la página pública y "Mis turnos". Trae "Volver" (solo si la página le pasa `onBack`), logo, nombre y rubro, "Mis turnos" con el contador de pendientes, "Cerrar sesión" e "Iniciar sesión". Cada página decide a dónde vuelve: un link a la empresa desde "Mis turnos" armaría un bucle con el historial.
+
+"Mis turnos" pide todos los turnos de una vez y los separa en el front, sin filtro de estado:
+
+- **Próximos:** los pendientes, del más cercano al más lejano, una card por turno (`CARD_CLASSES`, en un `<ul>`). A la izquierda, el bloque de día y mes; al lado, "hora · duración", el servicio con su precio y el badge de estado. A la derecha, solo las acciones que se pueden usar: "Reprogramar" (`SECONDARY_BUTTON_CLASSES`) y "Cancelar" (`DANGER_OUTLINE_BUTTON_CLASSES`, 40px). Los motivos por los que no se puede (`blockedReasons`) van como aviso chico `muted` al pie de la card. Sin próximos: "No tenés turnos próximos" y un botón "Reservar un turno" (`COMPANY_BUTTON_CLASSES`).
+- **Historial:** completados y cancelados, del más nuevo al más viejo, en una card con una línea por turno (fecha y hora, servicio y badge), sin acciones. Sin turnos en el historial, la sección no se muestra.
+
 ## 12. Buscador de cliente y avisos con link
 
 `ClientSearch` es el patrón para elegir un registro buscando: un input con debounce de 300 ms y, debajo, los resultados como una lista de botones (`LIST_OPTION_BUTTON_CLASSES`) con el dato principal y los secundarios en `muted`. Sin texto no muestra nada, con pocos resultados avisa cuántos hay en total y no es un combobox ARIA: se recorre con Tab. Al elegir, quien lo usa muestra el registro elegido con un botón "Cambiar".

@@ -31,6 +31,11 @@ export const SECONDARY_BUTTON_CLASSES =
 export const DANGER_BUTTON_CLASSES =
   'inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-light focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-hairline disabled:text-muted'
 
+// Acción destructiva de 40px fuera de un modal, junto a un botón secundario (cancelar un turno en "Mis turnos"): borde y
+// texto rojos, sin relleno, para que no pese más que la acción principal.
+export const DANGER_OUTLINE_BUTTON_CLASSES =
+  'inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-red-200 bg-white px-4 text-sm font-semibold text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-light disabled:cursor-not-allowed disabled:border-hairline disabled:bg-hairline disabled:text-muted'
+
 // Acciones de una fila de tabla: botón secundario compacto (32px). La variante de peligro es para
 // las acciones destructivas, como desactivar una empresa.
 export const ROW_BUTTON_CLASSES =
