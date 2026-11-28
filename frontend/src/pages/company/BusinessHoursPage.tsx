@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { IntervalField } from '../../components/IntervalField'
 import { useBusinessHours } from '../../hooks/useBusinessHours'
@@ -108,6 +108,8 @@ function BusinessHoursForm({ initialHours }: { initialHours: BusinessHours[] }) 
   const [hasChanges, setHasChanges] = useState(false)
   const { save, saved, error, isLoading, reset } = useSaveBusinessHours()
   const hasSlotErrors = Object.keys(slotErrors).length > 0
+  // Franjas que tenía cada día antes de marcarlo como abierto las 24 horas, para devolverlas al desmarcarlo.
+  const slotsBeforeFullDay = useRef(new Map<DayOfWeek, EditableSlot[]>())
 
   // Al cambiar el horario aparece el botón de guardar y se borran el resultado del último guardado y los
   // errores de cada franja.
@@ -144,34 +146,43 @@ function BusinessHoursForm({ initialHours }: { initialHours: BusinessHours[] }) 
   }
 
   // Abrir las 24 horas reemplaza las franjas del día por una sola de 00:00 a 23:59: cualquier otra se superpondría.
-  // Al desmarcarlo vuelve a la franja por defecto. En los dos casos se conserva el intervalo que tenía el día.
-  // Con jornada partida se pide confirmación, porque las franjas no vuelven al desmarcar.
+  // Al desmarcarlo vuelven las franjas que tenía el día antes de marcarlo: ninguna si estaba cerrado, o las dos de
+  // una jornada partida. Si el día ya venía abierto las 24 horas del backend, no hay franjas que devolver y vuelve a
+  // la franja por defecto. Al marcarlo se conserva el intervalo que tenía el día.
   function setFullDay(day: DayOfWeek, isOpenAllDay: boolean) {
-    const daySlotCount = slots.filter((slot) => slot.dayOfWeek === day).length
-    if (
-      isOpenAllDay &&
-      daySlotCount > 1 &&
-      !window.confirm(
-        `El ${DAY_OF_WEEK_LABELS[day].toLowerCase()} tiene ${daySlotCount} franjas. Se reemplazan por una de ${FULL_DAY_START} a ${FULL_DAY_END}. ¿Seguir?`,
-      )
-    ) {
-      return
-    }
+    const daySlots = slots.filter((slot) => slot.dayOfWeek === day)
+    const otherSlots = slots.filter((slot) => slot.dayOfWeek !== day)
     markChanged()
-    setSlots((current) => {
-      const intervalMinutes =
-        current.find((slot) => slot.dayOfWeek === day)?.intervalMinutes ?? '30'
-      return [
-        ...current.filter((slot) => slot.dayOfWeek !== day),
+
+    if (isOpenAllDay) {
+      slotsBeforeFullDay.current.set(day, daySlots)
+      setSlots([
+        ...otherSlots,
         {
           key: crypto.randomUUID(),
           dayOfWeek: day,
-          startTime: isOpenAllDay ? FULL_DAY_START : '09:00',
-          endTime: isOpenAllDay ? FULL_DAY_END : '18:00',
-          intervalMinutes,
+          startTime: FULL_DAY_START,
+          endTime: FULL_DAY_END,
+          intervalMinutes: daySlots[0]?.intervalMinutes ?? '30',
         },
-      ]
-    })
+      ])
+      return
+    }
+
+    const previousSlots = slotsBeforeFullDay.current.get(day)
+    slotsBeforeFullDay.current.delete(day)
+    setSlots([
+      ...otherSlots,
+      ...(previousSlots ?? [
+        {
+          key: crypto.randomUUID(),
+          dayOfWeek: day,
+          startTime: '09:00',
+          endTime: '18:00',
+          intervalMinutes: daySlots[0]?.intervalMinutes ?? '30',
+        },
+      ]),
+    ])
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
