@@ -57,6 +57,7 @@ No usar peso mayor a 600.
 - **Botones de fila (tablas):** secundario compacto de 32px (`h-8`), con borde, para que las acciones se distingan del texto. Todas las acciones de una fila van así, también "Editar". Las destructivas (desactivar, borrar, cancelar) llevan texto y borde rojos.
 - **Foco:** anillo `brand-light`. En los inputs se ve siempre; en los botones, solo al navegar con teclado (`focus-visible`), para que no quede pegado después de un clic.
 - **Contraseña:** `PasswordInput`, con un botón de ojo (`muted`) dentro del input, a la derecha, para mostrar y ocultar lo que se escribió. Al enviar el form vuelve a ocultarse.
+- **Tarjeta desplegable:** `<details>` con `COLLAPSIBLE_CARD_CLASSES`. Cerrada muestra una línea de resumen; si adentro hay un error, se abre sola al guardar. La usa el horario semanal, un día por tarjeta.
 - **Hover:** solo se oscurece el botón principal y se subraya el link. Sin otros efectos.
 - **Links de acción:** `ink` con subrayado al hover.
 
