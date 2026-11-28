@@ -193,56 +193,56 @@ export function AppointmentsPage() {
 
       <div className={CARD_CLASSES}>
         <div className={FILTER_BAR_CLASSES}>
-        <div className="min-w-40 flex-1">
-          <label htmlFor="status" className={LABEL_CLASSES}>
-            Estado
-          </label>
-          <select
-            id="status"
-            value={statusView}
-            onChange={(event) => changeFilter('status', event.target.value)}
-            className={INPUT_CLASSES}
-          >
-            <option value="ALL">Todos</option>
-            <option value="PENDING">{STATUS_LABELS.PENDING}</option>
-            <option value="COMPLETED">{STATUS_LABELS.COMPLETED}</option>
-            <option value="CANCELLED">{STATUS_LABELS.CANCELLED}</option>
-          </select>
-        </div>
-        <div className="min-w-40 flex-1">
-          <label htmlFor="origin" className={LABEL_CLASSES}>
-            Origen
-          </label>
-          <select
-            id="origin"
-            value={filters.origin ?? ''}
-            onChange={(event) => changeFilter('origin', event.target.value)}
-            className={INPUT_CLASSES}
-          >
-            <option value="">Todos</option>
-            <option value="ONLINE">{ORIGIN_LABELS.ONLINE}</option>
-            <option value="MANUAL">{ORIGIN_LABELS.MANUAL}</option>
-          </select>
-        </div>
-        <div className="min-w-40 flex-1">
-          <label htmlFor="rescheduled" className={LABEL_CLASSES}>
-            Reprogramado
-          </label>
-          <select
-            id="rescheduled"
-            value={
-              filters.rescheduled === undefined
-                ? ''
-                : String(filters.rescheduled)
-            }
-            onChange={(event) => changeFilter('rescheduled', event.target.value)}
-            className={INPUT_CLASSES}
-          >
-            <option value="">Todos</option>
-            <option value="true">Sí</option>
-            <option value="false">No</option>
-          </select>
-        </div>
+          <div className="min-w-40 flex-1">
+            <label htmlFor="status" className={LABEL_CLASSES}>
+              Estado
+            </label>
+            <select
+              id="status"
+              value={statusView}
+              onChange={(event) => changeFilter('status', event.target.value)}
+              className={INPUT_CLASSES}
+            >
+              <option value="ALL">Todos</option>
+              <option value="PENDING">{STATUS_LABELS.PENDING}</option>
+              <option value="COMPLETED">{STATUS_LABELS.COMPLETED}</option>
+              <option value="CANCELLED">{STATUS_LABELS.CANCELLED}</option>
+            </select>
+          </div>
+          <div className="min-w-40 flex-1">
+            <label htmlFor="origin" className={LABEL_CLASSES}>
+              Origen
+            </label>
+            <select
+              id="origin"
+              value={filters.origin ?? ''}
+              onChange={(event) => changeFilter('origin', event.target.value)}
+              className={INPUT_CLASSES}
+            >
+              <option value="">Todos</option>
+              <option value="ONLINE">{ORIGIN_LABELS.ONLINE}</option>
+              <option value="MANUAL">{ORIGIN_LABELS.MANUAL}</option>
+            </select>
+          </div>
+          <div className="min-w-40 flex-1">
+            <label htmlFor="rescheduled" className={LABEL_CLASSES}>
+              Reprogramado
+            </label>
+            <select
+              id="rescheduled"
+              value={
+                filters.rescheduled === undefined
+                  ? ''
+                  : String(filters.rescheduled)
+              }
+              onChange={(event) => changeFilter('rescheduled', event.target.value)}
+              className={INPUT_CLASSES}
+            >
+              <option value="">Todos</option>
+              <option value="true">Sí</option>
+              <option value="false">No</option>
+            </select>
+          </div>
         </div>
 
         {/* Con la consulta fallida no hay fila de total, y el botón no puede quedar sin salida. Si no, vive en el total. */}
@@ -304,143 +304,143 @@ export function AppointmentsPage() {
             aria-busy={isRefreshing}
             className={`overflow-x-auto transition-opacity ${isRefreshing ? 'opacity-60' : ''}`}
           >
-          <table className="w-full text-left text-sm text-body">
-            <thead className={TABLE_HEAD_CLASSES}>
-              <tr>
-                <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
-                  Fecha y hora
-                </th>
-                <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
-                  Servicio
-                </th>
-                <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
-                  Cliente
-                </th>
-                <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
-                  Origen
-                </th>
-                <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
-                  Estado
-                </th>
-                <th
-                  scope="col"
-                  className={`${TABLE_CELL_CLASSES} text-right font-semibold`}
-                >
-                  Precio
-                </th>
-                <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
-                  Acciones
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline">
-              {rows.map((appointment) => {
-                const notice = company
-                  ? appointmentNotice(
-                      appointment,
-                      company.name,
-                      branding.timezone,
-                    )
-                  : null
-                return (
-                  <tr key={appointment.id}>
-                    <td className={`${TABLE_CELL_CLASSES} whitespace-nowrap`}>
-                      <p className="font-semibold text-ink">
-                        {formatTimeInZone(
-                          appointment.startDateTime,
-                          branding.timezone,
-                        )}
-                      </p>
-                      <p className={MUTED_TEXT_CLASSES}>
-                        {formatDateInZone(
-                          appointment.startDateTime,
-                          branding.timezone,
-                        )}
-                      </p>
-                    </td>
-                    <td className={`${TABLE_CELL_CLASSES} font-medium text-ink`}>
-                      {appointment.serviceName}
-                    </td>
-                    <td className={TABLE_CELL_CLASSES}>
-                      <p>{appointment.client.name}</p>
-                      {appointment.client.phone && (
-                        <p className={MUTED_TEXT_CLASSES}>
-                          <a
-                            href={telHref(appointment.client.phone)}
-                            className={LINK_CLASSES}
-                          >
-                            {appointment.client.phone}
-                          </a>
-                        </p>
-                      )}
-                    </td>
-                    <td className={TABLE_CELL_CLASSES}>
-                      {ORIGIN_LABELS[appointment.origin]}
-                    </td>
-                    <td className={TABLE_CELL_CLASSES}>
-                      <div className="space-y-1">
-                        <AppointmentStatusBadge appointment={appointment} />
-                        {appointment.rescheduleCount > 0 &&
-                          appointment.previousStartDateTime && (
-                            <p className={MUTED_TEXT_CLASSES}>
-                              Antes:{' '}
-                              {formatInCompanyZone(
-                                appointment.previousStartDateTime,
-                                branding.timezone,
-                              )}
-                            </p>
+            <table className="w-full text-left text-sm text-body">
+              <thead className={TABLE_HEAD_CLASSES}>
+                <tr>
+                  <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
+                    Fecha y hora
+                  </th>
+                  <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
+                    Servicio
+                  </th>
+                  <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
+                    Cliente
+                  </th>
+                  <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
+                    Origen
+                  </th>
+                  <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
+                    Estado
+                  </th>
+                  <th
+                    scope="col"
+                    className={`${TABLE_CELL_CLASSES} text-right font-semibold`}
+                  >
+                    Precio
+                  </th>
+                  <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
+                    Acciones
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-hairline">
+                {rows.map((appointment) => {
+                  const notice = company
+                    ? appointmentNotice(
+                        appointment,
+                        company.name,
+                        branding.timezone,
+                      )
+                    : null
+                  return (
+                    <tr key={appointment.id}>
+                      <td className={`${TABLE_CELL_CLASSES} whitespace-nowrap`}>
+                        <p className="font-semibold text-ink">
+                          {formatTimeInZone(
+                            appointment.startDateTime,
+                            branding.timezone,
                           )}
-                        {appointment.status === 'CANCELLED' && (
-                          <>
-                            {appointment.cancelledBy && (
+                        </p>
+                        <p className={MUTED_TEXT_CLASSES}>
+                          {formatDateInZone(
+                            appointment.startDateTime,
+                            branding.timezone,
+                          )}
+                        </p>
+                      </td>
+                      <td className={`${TABLE_CELL_CLASSES} font-medium text-ink`}>
+                        {appointment.serviceName}
+                      </td>
+                      <td className={TABLE_CELL_CLASSES}>
+                        <p>{appointment.client.name}</p>
+                        {appointment.client.phone && (
+                          <p className={MUTED_TEXT_CLASSES}>
+                            <a
+                              href={telHref(appointment.client.phone)}
+                              className={LINK_CLASSES}
+                            >
+                              {appointment.client.phone}
+                            </a>
+                          </p>
+                        )}
+                      </td>
+                      <td className={TABLE_CELL_CLASSES}>
+                        {ORIGIN_LABELS[appointment.origin]}
+                      </td>
+                      <td className={TABLE_CELL_CLASSES}>
+                        <div className="space-y-1">
+                          <AppointmentStatusBadge appointment={appointment} />
+                          {appointment.rescheduleCount > 0 &&
+                            appointment.previousStartDateTime && (
                               <p className={MUTED_TEXT_CLASSES}>
-                                Canceló: {CANCELLED_BY_LABELS[appointment.cancelledBy]}
+                                Antes:{' '}
+                                {formatInCompanyZone(
+                                  appointment.previousStartDateTime,
+                                  branding.timezone,
+                                )}
                               </p>
                             )}
-                            {appointment.cancellationReason && (
-                              <p className={MUTED_TEXT_CLASSES}>
-                                Motivo: {appointment.cancellationReason}
-                              </p>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    </td>
-                    <td
-                      className={`${TABLE_CELL_CLASSES} whitespace-nowrap text-right`}
-                    >
-                      {PRICE_FORMAT.format(appointment.priceSnapshot)}
-                    </td>
-                    <td className={`${TABLE_CELL_CLASSES} whitespace-nowrap`}>
-                      <div className="flex gap-2">
-                        {/* Sin aviso que dar (o sin nombre de empresa) no hay botón. */}
-                        {notice && (
-                          <WhatsAppLink
-                            phone={appointment.client.phone}
-                            text={notice.text}
-                            label="WhatsApp"
-                            ariaLabel={`Avisar a ${appointment.client.name} por WhatsApp: ${APPOINTMENT_NOTICE_LABELS[notice.kind]}`}
-                            missingPhoneText="Sin teléfono"
-                          />
-                        )}
-                        {/* Sin plazo: el admin cancela en cualquier momento. Solo los pendientes se cancelan. */}
-                        {appointment.status === 'PENDING' && (
-                          <button
-                            type="button"
-                            aria-label={`Cancelar el turno de ${appointment.client.name}`}
-                            onClick={() => cancel.start(appointment)}
-                            className={ROW_DANGER_BUTTON_CLASSES}
-                          >
-                            Cancelar
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                          {appointment.status === 'CANCELLED' && (
+                            <>
+                              {appointment.cancelledBy && (
+                                <p className={MUTED_TEXT_CLASSES}>
+                                  Canceló: {CANCELLED_BY_LABELS[appointment.cancelledBy]}
+                                </p>
+                              )}
+                              {appointment.cancellationReason && (
+                                <p className={MUTED_TEXT_CLASSES}>
+                                  Motivo: {appointment.cancellationReason}
+                                </p>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </td>
+                      <td
+                        className={`${TABLE_CELL_CLASSES} whitespace-nowrap text-right`}
+                      >
+                        {PRICE_FORMAT.format(appointment.priceSnapshot)}
+                      </td>
+                      <td className={`${TABLE_CELL_CLASSES} whitespace-nowrap`}>
+                        <div className="flex gap-2">
+                          {/* Sin aviso que dar (o sin nombre de empresa) no hay botón. */}
+                          {notice && (
+                            <WhatsAppLink
+                              phone={appointment.client.phone}
+                              text={notice.text}
+                              label="WhatsApp"
+                              ariaLabel={`Avisar a ${appointment.client.name} por WhatsApp: ${APPOINTMENT_NOTICE_LABELS[notice.kind]}`}
+                              missingPhoneText="Sin teléfono"
+                            />
+                          )}
+                          {/* Sin plazo: el admin cancela en cualquier momento. Solo los pendientes se cancelan. */}
+                          {appointment.status === 'PENDING' && (
+                            <button
+                              type="button"
+                              aria-label={`Cancelar el turno de ${appointment.client.name}`}
+                              onClick={() => cancel.start(appointment)}
+                              className={ROW_DANGER_BUTTON_CLASSES}
+                            >
+                              Cancelar
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
           </div>
         )}
 

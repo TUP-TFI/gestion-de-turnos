@@ -121,73 +121,72 @@ export function ServiceSlotPicker({
           </h2>
         </div>
         <div className="space-y-4 p-4 sm:p-6">
+          {serviceGone && (
+            <p role="status" className={NOTICE_CLASSES}>
+              Ese servicio ya no está disponible. Elegí otro.
+            </p>
+          )}
 
-        {serviceGone && (
-          <p role="status" className={NOTICE_CLASSES}>
-            Ese servicio ya no está disponible. Elegí otro.
-          </p>
-        )}
+          {showSearch && (
+            <div className="max-w-md">
+              <label htmlFor="service-search" className={LABEL_CLASSES}>
+                Buscar servicio
+              </label>
+              <input
+                id="service-search"
+                type="text"
+                enterKeyHint="search"
+                autoComplete="off"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                className={INPUT_CLASSES}
+              />
+            </div>
+          )}
 
-        {showSearch && (
-          <div className="max-w-md">
-            <label htmlFor="service-search" className={LABEL_CLASSES}>
-              Buscar servicio
-            </label>
-            <input
-              id="service-search"
-              type="text"
-              enterKeyHint="search"
-              autoComplete="off"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              className={INPUT_CLASSES}
-            />
-          </div>
-        )}
+          {visibleServices.length === 0 && (
+            <p className={MUTED_TEXT_CLASSES}>
+              No hay servicios que coincidan con "{search.trim()}"
+            </p>
+          )}
 
-        {visibleServices.length === 0 && (
-          <p className={MUTED_TEXT_CLASSES}>
-            No hay servicios que coincidan con "{search.trim()}"
-          </p>
-        )}
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleServices.map((item) => {
+              const isSelected = item.id === service?.id
 
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleServices.map((item) => {
-            const isSelected = item.id === service?.id
-
-            return (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => chooseService(item.id)}
-                  className={`${SERVICE_CARD_CLASSES} ${isSelected ? SERVICE_CARD_SELECTED_CLASSES : 'border-hairline'}`}
-                >
-                  <span className={CARD_TITLE_CLASSES}>{item.name}</span>
-                  {item.description && (
-                    <span className="text-sm text-body">
-                      {item.description}
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => chooseService(item.id)}
+                    className={`${SERVICE_CARD_CLASSES} ${isSelected ? SERVICE_CARD_SELECTED_CLASSES : 'border-hairline'}`}
+                  >
+                    <span className={CARD_TITLE_CLASSES}>{item.name}</span>
+                    {item.description && (
+                      <span className="text-sm text-body">
+                        {item.description}
+                      </span>
+                    )}
+                    <span className="mt-auto flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xl font-semibold text-ink">
+                        {PRICE_FORMAT.format(item.price)}
+                      </span>
+                      <span
+                        className={`${BADGE_CLASSES} ${BADGE_VARIANT_CLASSES.neutral}`}
+                      >
+                        {item.durationMinutes} min
+                      </span>
                     </span>
-                  )}
-                  <span className="mt-auto flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xl font-semibold text-ink">
-                      {PRICE_FORMAT.format(item.price)}
+                    {/* Dentro del botón de la tarjeta: es un span para no anidar dos botones. */}
+                    <span className={COMPANY_BUTTON_CLASSES}>
+                      {isSelected ? '✓ Elegido' : 'Elegir'}
                     </span>
-                    <span
-                      className={`${BADGE_CLASSES} ${BADGE_VARIANT_CLASSES.neutral}`}
-                    >
-                      {item.durationMinutes} min
-                    </span>
-                  </span>
-                  {/* Dentro del botón de la tarjeta: es un span para no anidar dos botones. */}
-                  <span className={COMPANY_BUTTON_CLASSES}>
-                    {isSelected ? '✓ Elegido' : 'Elegir'}
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       </section>
 
@@ -204,23 +203,23 @@ export function ServiceSlotPicker({
         </div>
 
         <div className="p-4 sm:p-6">
-        <SlotPicker
-          timezone={timezone}
-          enabled={service !== null}
-          disabledMessage="Elegí un servicio para ver sus horarios."
-          scope={`${service?.id ?? ''}:${choice}`}
-          queryKey={(day) => queryKey(service?.id ?? '', day)}
-          fetchAvailability={(day) => fetchAvailability(service?.id ?? '', day)}
-          summaryLabel={service?.name ?? ''}
-          actionLabel="Reservar"
-          onSelect={(startDateTime) => {
-            if (service) {
-              onSelect({ service, startDateTime })
-            }
-          }}
-          onAvailabilityError={handleAvailabilityError}
-          dateInputRef={dateInputRef}
-        />
+          <SlotPicker
+            timezone={timezone}
+            enabled={service !== null}
+            disabledMessage="Elegí un servicio para ver sus horarios."
+            scope={`${service?.id ?? ''}:${choice}`}
+            queryKey={(day) => queryKey(service?.id ?? '', day)}
+            fetchAvailability={(day) => fetchAvailability(service?.id ?? '', day)}
+            summaryLabel={service?.name ?? ''}
+            actionLabel="Reservar"
+            onSelect={(startDateTime) => {
+              if (service) {
+                onSelect({ service, startDateTime })
+              }
+            }}
+            onAvailabilityError={handleAvailabilityError}
+            dateInputRef={dateInputRef}
+          />
         </div>
       </section>
     </div>

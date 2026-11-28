@@ -65,7 +65,7 @@ No usar peso mayor a 600.
 
 - Header blanco con borde inferior `hairline`.
 - Ancho máximo `max-w-5xl` en el header y en el contenido.
-- Alto mínimo del header de 64px (`min-h-16`). Título del panel en `brand`, con un `subtitle` opcional debajo en `muted`.
+- Alto mínimo del header de 64px (`min-h-16`). Título del panel en `brand`.
 - Navegación en píldora (ver §5). En mobile hace `flex-wrap`: no hay menú hamburguesa.
 - Los paneles de empresa y de superadmin comparten `PanelLayout`.
 

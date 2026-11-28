@@ -233,32 +233,48 @@ export function PublicCompanyPage() {
             )}
 
             <div className="flex flex-wrap items-start gap-8">
-              <div className="flex-[999_1_560px] space-y-8">
-              {services.length === 0 ? (
-                <p className={`${MUTED_TEXT_CLASSES} text-center`}>
-                  Todavía no hay servicios cargados
-                </p>
-              ) : (
-                <ServiceSlotPicker
-                  // Tras una reserva, el selector vuelve a empezar: sin servicio ni fecha elegidos.
-                  key={booking.bookingCount}
-                  services={services}
-                  timezone={company.timezone}
-                  queryKey={(serviceId, date) => [
-                    'availability',
-                    slug,
-                    serviceId,
-                    date,
-                  ]}
-                  fetchAvailability={(serviceId, date) =>
-                    getAvailability(slug, serviceId, date)
-                  }
-                  onSelect={booking.startBooking}
-                  onAvailabilityError={handleAvailabilityError}
-                />
-              )}
+              <div className="min-w-0 flex-[999_1_560px] space-y-8">
+                {services.length === 0 ? (
+                  <p className={`${MUTED_TEXT_CLASSES} text-center`}>
+                    Todavía no hay servicios cargados
+                  </p>
+                ) : (
+                  <ServiceSlotPicker
+                    // Tras una reserva, el selector vuelve a empezar: sin servicio ni fecha elegidos.
+                    key={booking.bookingCount}
+                    services={services}
+                    timezone={company.timezone}
+                    queryKey={(serviceId, date) => [
+                      'availability',
+                      slug,
+                      serviceId,
+                      date,
+                    ]}
+                    fetchAvailability={(serviceId, date) =>
+                      getAvailability(slug, serviceId, date)
+                    }
+                    onSelect={booking.startBooking}
+                    onAvailabilityError={handleAvailabilityError}
+                  />
+                )}
+
+                {/* En la columna del selector y no al pie: en mobile el horario va abajo y el aviso quedaría lejos del botón. */}
+                {booking.isBooked && (
+                  <p role="status" className={SUCCESS_CLASSES}>
+                    Tu turno quedó reservado.{' '}
+                    <Link to={`/${slug}/my-appointments`} className={LINK_CLASSES}>
+                      Ver mis turnos
+                    </Link>
+                  </p>
+                )}
+
+                {booking.rejection && (
+                  <p role="status" className={NOTICE_CLASSES}>
+                    {booking.rejection}
+                  </p>
+                )}
               </div>
-              <div className="flex-[1_1_300px]">
+              <div className="min-w-0 flex-[1_1_300px]">
                 <CompanyBusinessHours
                   hours={businessHours.hours}
                   error={businessHours.error}
@@ -266,21 +282,6 @@ export function PublicCompanyPage() {
                 />
               </div>
             </div>
-
-            {booking.isBooked && (
-              <p role="status" className={SUCCESS_CLASSES}>
-                Tu turno quedó reservado.{' '}
-                <Link to={`/${slug}/my-appointments`} className={LINK_CLASSES}>
-                  Ver mis turnos
-                </Link>
-              </p>
-            )}
-
-            {booking.rejection && (
-              <p role="status" className={NOTICE_CLASSES}>
-                {booking.rejection}
-              </p>
-            )}
 
             {booking.selection && (
               <BookingConfirmModal

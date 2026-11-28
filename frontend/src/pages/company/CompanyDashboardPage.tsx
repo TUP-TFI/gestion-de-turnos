@@ -123,10 +123,11 @@ function TodayBlock({ appointments, timezone, onCancel }: TodayBlockProps) {
 interface UpcomingBlockProps {
   appointments: AdminAppointment[]
   timezone: string
+  onCancel: (appointment: AdminAppointment) => void
 }
 
 // "Próximos turnos": lista compacta con el día y el mes en un bloque a la izquierda. El summary trae solo los 5 próximos.
-function UpcomingBlock({ appointments, timezone }: UpcomingBlockProps) {
+function UpcomingBlock({ appointments, timezone, onCancel }: UpcomingBlockProps) {
   return (
     <section className={`${CARD_CLASSES} flex-[1_1_300px]`}>
       <div className={CARD_HEADER_CLASSES}>
@@ -158,7 +159,7 @@ function UpcomingBlock({ appointments, timezone }: UpcomingBlockProps) {
                     {month}
                   </span>
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-ink">
                     {formatTimeInZone(appointment.startDateTime, timezone)} ·{' '}
                     {appointment.client.name}
@@ -167,6 +168,17 @@ function UpcomingBlock({ appointments, timezone }: UpcomingBlockProps) {
                     {appointment.serviceName}
                   </p>
                 </div>
+                {/* El summary no trae cancelados; el chequeo es por si llega uno completado. */}
+                {appointment.status === 'PENDING' && (
+                  <button
+                    type="button"
+                    onClick={() => onCancel(appointment)}
+                    aria-label={`Cancelar el turno de ${appointment.client.name}`}
+                    className={`${ROW_DANGER_BUTTON_CLASSES} shrink-0`}
+                  >
+                    Cancelar
+                  </button>
+                )}
               </li>
             )
           })}
@@ -308,6 +320,7 @@ export function CompanyDashboardPage() {
             <UpcomingBlock
               appointments={summary.upcoming}
               timezone={branding.timezone}
+              onCancel={cancel.start}
             />
           </div>
 

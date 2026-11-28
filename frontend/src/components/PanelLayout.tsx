@@ -13,13 +13,11 @@ export interface PanelNavItem {
 
 interface PanelLayoutProps {
   title: string
-  // Línea chica debajo del título, en `muted`.
-  subtitle?: string
   navItems: PanelNavItem[]
 }
 
 // Layout común de los paneles (/superadmin/* y /company/*): header con título, navegación y cierre de sesión.
-export function PanelLayout({ title, subtitle, navItems }: PanelLayoutProps) {
+export function PanelLayout({ title, navItems }: PanelLayoutProps) {
   const { logout } = useAuth()
 
   function handleLogout() {
@@ -33,10 +31,7 @@ export function PanelLayout({ title, subtitle, navItems }: PanelLayoutProps) {
       <header className="border-b border-hairline bg-white">
         <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex flex-wrap items-center gap-6">
-            <div>
-              <h1 className="text-lg font-semibold text-brand">{title}</h1>
-              {subtitle && <p className="text-[13px] text-muted">{subtitle}</p>}
-            </div>
+            <h1 className="text-lg font-semibold text-brand">{title}</h1>
             {/* Con 7 ítems en mobile hace wrap: no hay menú hamburguesa. */}
             <nav className="flex flex-wrap gap-1">
               {navItems.map((item) => (
