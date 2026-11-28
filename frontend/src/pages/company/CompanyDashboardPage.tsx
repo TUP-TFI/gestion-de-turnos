@@ -8,55 +8,62 @@ import { useAuth } from '../../hooks/useAuth'
 import { useBranding } from '../../hooks/useBranding'
 import { useCancelCompanyAppointment } from '../../hooks/useCancelCompanyAppointment'
 import { usePublicCompany } from '../../hooks/usePublicCompany'
-import { formatTimeInZone } from '../../lib/companyTime'
-import { formatInCompanyZone } from '../../lib/formatInCompanyZone'
 import {
+  formatDayMonthInZone,
+  formatTimeInZone,
+  formatTodayInZone,
+  isInFuture,
+} from '../../lib/companyTime'
+import {
+  CARD_CLASSES,
+  CARD_HEADER_CLASSES,
   CARD_TITLE_CLASSES,
   ERROR_CLASSES,
   LINK_CLASSES,
   MUTED_TEXT_CLASSES,
+  PAGE_TITLE_CLASSES,
   PRIMARY_BUTTON_CLASSES,
   ROW_DANGER_BUTTON_CLASSES,
+  SECONDARY_BUTTON_CLASSES,
+  STAT_CARD_CLASSES,
+  STAT_LABEL_CLASSES,
+  STAT_VALUE_CLASSES,
   TABLE_CELL_CLASSES,
   TABLE_HEAD_CLASSES,
-  TABLE_WRAPPER_CLASSES,
 } from '../../lib/formStyles'
 import type { AdminAppointment } from '../../types/Appointment'
 
-interface AppointmentBlockProps {
-  title: string
-  emptyText: string
+interface TodayBlockProps {
   appointments: AdminAppointment[]
   timezone: string
-  // Los de hoy muestran solo la hora; los próximos, fecha y hora.
-  showDate: boolean
   onCancel: (appointment: AdminAppointment) => void
 }
 
-function AppointmentBlock({
-  title,
-  emptyText,
-  appointments,
-  timezone,
-  showDate,
-  onCancel,
-}: AppointmentBlockProps) {
+// "Hoy": solo la hora, porque todos son del día. Va en una card con el link a la agenda en el encabezado.
+function TodayBlock({ appointments, timezone, onCancel }: TodayBlockProps) {
   return (
-    <section className="space-y-3">
-      <h3 className={CARD_TITLE_CLASSES}>
-        {/* Con 0 queda solo el título: el estado vacío ya lo dice. */}
-        {appointments.length > 0 ? `${title} (${appointments.length})` : title}
-      </h3>
+    <section className={`${CARD_CLASSES} flex-[999_1_560px]`}>
+      <div className={CARD_HEADER_CLASSES}>
+        <h3 className={CARD_TITLE_CLASSES}>
+          {/* Con 0 queda solo el título: el estado vacío ya lo dice. */}
+          {appointments.length > 0 ? `Hoy (${appointments.length})` : 'Hoy'}
+        </h3>
+        <Link to="/company/appointments" className={LINK_CLASSES}>
+          Ver agenda
+        </Link>
+      </div>
 
       {appointments.length === 0 ? (
-        <p className={`${MUTED_TEXT_CLASSES} text-center`}>{emptyText}</p>
+        <p className={`${MUTED_TEXT_CLASSES} px-4 py-6 text-center`}>
+          No hay turnos para hoy
+        </p>
       ) : (
-        <div className={TABLE_WRAPPER_CLASSES}>
+        <div className="overflow-x-auto">
           <table className="w-full text-left text-sm text-body">
             <thead className={TABLE_HEAD_CLASSES}>
               <tr>
                 <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
-                  {showDate ? 'Fecha y hora' : 'Hora'}
+                  Hora
                 </th>
                 <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
                   Servicio
@@ -79,9 +86,7 @@ function AppointmentBlock({
               {appointments.map((appointment) => (
                 <tr key={appointment.id}>
                   <td className={`${TABLE_CELL_CLASSES} whitespace-nowrap`}>
-                    {showDate
-                      ? formatInCompanyZone(appointment.startDateTime, timezone)
-                      : formatTimeInZone(appointment.startDateTime, timezone)}
+                    {formatTimeInZone(appointment.startDateTime, timezone)}
                   </td>
                   <td className={`${TABLE_CELL_CLASSES} font-medium text-ink`}>
                     {appointment.serviceName}
@@ -115,6 +120,76 @@ function AppointmentBlock({
   )
 }
 
+interface UpcomingBlockProps {
+  appointments: AdminAppointment[]
+  timezone: string
+}
+
+// "Próximos turnos": lista compacta con el día y el mes en un bloque a la izquierda. El summary trae solo los 5 próximos.
+function UpcomingBlock({ appointments, timezone }: UpcomingBlockProps) {
+  return (
+    <section className={`${CARD_CLASSES} flex-[1_1_300px]`}>
+      <div className={CARD_HEADER_CLASSES}>
+        <h3 className={CARD_TITLE_CLASSES}>Próximos turnos</h3>
+      </div>
+
+      {appointments.length === 0 ? (
+        <p className={`${MUTED_TEXT_CLASSES} px-4 py-6 text-center`}>
+          No hay próximos turnos
+        </p>
+      ) : (
+        <ul className="divide-y divide-hairline">
+          {appointments.map((appointment) => {
+            const { day, month } = formatDayMonthInZone(
+              appointment.startDateTime,
+              timezone,
+            )
+
+            return (
+              <li
+                key={appointment.id}
+                className="flex items-center gap-3 px-4 py-3 sm:px-6"
+              >
+                <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-lg bg-surface-card text-ink">
+                  <span className="text-base leading-none font-semibold">
+                    {day}
+                  </span>
+                  <span className="text-[13px] leading-none uppercase">
+                    {month}
+                  </span>
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-ink">
+                    {formatTimeInZone(appointment.startDateTime, timezone)} ·{' '}
+                    {appointment.client.name}
+                  </p>
+                  <p className={`${MUTED_TEXT_CLASSES} truncate`}>
+                    {appointment.serviceName}
+                  </p>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+// Primer pendiente de hoy que todavía no empezó; si no queda ninguno, el primero de los próximos.
+function findNextAppointment(
+  today: AdminAppointment[],
+  upcoming: AdminAppointment[],
+): AdminAppointment | null {
+  return (
+    today.find(
+      (item) => item.status === 'PENDING' && isInFuture(item.startDateTime),
+    ) ??
+    upcoming[0] ??
+    null
+  )
+}
+
 // Inicio del panel: saludo y los turnos de hoy y los próximos (US-09.1). Las horas van en la zona de la empresa; sin
 // ella no se muestra la tabla, para no mostrar horas equivocadas.
 export function CompanyDashboardPage() {
@@ -135,15 +210,35 @@ export function CompanyDashboardPage() {
   const cancel = useCancelCompanyAppointment()
 
   const error = brandingError ?? summaryError
+  const nextAppointment = summary
+    ? findNextAppointment(summary.today, summary.upcoming)
+    : null
+  const completedToday =
+    summary?.today.filter((item) => item.status === 'COMPLETED').length ?? 0
   const isLoading = isLoadingBranding || isLoadingSummary
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className={MUTED_TEXT_CLASSES}>Hola, {session?.user.firstName}</p>
-        <Link to="/company/appointments/new" className={PRIMARY_BUTTON_CLASSES}>
-          Nuevo turno
-        </Link>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-1">
+          {/* Sin la zona de la empresa no hay fecha: se espera al branding, como con la tabla. */}
+          {branding && (
+            <p className={`${MUTED_TEXT_CLASSES} first-letter:uppercase`}>
+              {formatTodayInZone(branding.timezone)}
+            </p>
+          )}
+          <h2 className={PAGE_TITLE_CLASSES}>Hola, {session?.user.firstName}</h2>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {branding && (
+            <Link to={`/${branding.slug}`} className={SECONDARY_BUTTON_CLASSES}>
+              Ver mi página pública
+            </Link>
+          )}
+          <Link to="/company/appointments/new" className={PRIMARY_BUTTON_CLASSES}>
+            Nuevo turno
+          </Link>
+        </div>
       </div>
 
       {cancel.notice && (
@@ -173,25 +268,48 @@ export function CompanyDashboardPage() {
 
       {branding && summary && (
         <>
-          <AppointmentBlock
-            title="Hoy"
-            emptyText="No hay turnos para hoy"
-            appointments={summary.today}
-            timezone={branding.timezone}
-            showDate={false}
-            onCancel={cancel.start}
-          />
-          <AppointmentBlock
-            title="Próximos turnos"
-            emptyText="No hay próximos turnos"
-            appointments={summary.upcoming}
-            timezone={branding.timezone}
-            showDate
-            onCancel={cancel.start}
-          />
-          <Link to="/company/appointments" className={LINK_CLASSES}>
-            Ver todos los turnos
-          </Link>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className={STAT_CARD_CLASSES}>
+              <p className={STAT_LABEL_CLASSES}>Turnos de hoy</p>
+              <p className={STAT_VALUE_CLASSES}>{summary.today.length}</p>
+            </div>
+            <div className={STAT_CARD_CLASSES}>
+              <p className={STAT_LABEL_CLASSES}>Próximo turno</p>
+              {nextAppointment ? (
+                <>
+                  <p className={STAT_VALUE_CLASSES}>
+                    {formatTimeInZone(
+                      nextAppointment.startDateTime,
+                      branding.timezone,
+                    )}
+                  </p>
+                  <p className={`${MUTED_TEXT_CLASSES} truncate`}>
+                    {nextAppointment.client.name} · {nextAppointment.serviceName}
+                  </p>
+                </>
+              ) : (
+                <p className={`${MUTED_TEXT_CLASSES} mt-2`}>
+                  Sin turnos próximos
+                </p>
+              )}
+            </div>
+            <div className={STAT_CARD_CLASSES}>
+              <p className={STAT_LABEL_CLASSES}>Completados hoy</p>
+              <p className={STAT_VALUE_CLASSES}>{completedToday}</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-6">
+            <TodayBlock
+              appointments={summary.today}
+              timezone={branding.timezone}
+              onCancel={cancel.start}
+            />
+            <UpcomingBlock
+              appointments={summary.upcoming}
+              timezone={branding.timezone}
+            />
+          </div>
 
           {cancel.target && (
             <AdminCancelAppointmentModal

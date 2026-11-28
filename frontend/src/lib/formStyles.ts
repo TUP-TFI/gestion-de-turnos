@@ -42,6 +42,40 @@ export const ROW_DANGER_BUTTON_CLASSES =
 export const FIELDSET_CLASSES =
   'space-y-4 rounded-xl border border-hairline bg-white p-4 shadow-sm sm:p-6'
 
+// Contenedor de tabla o sección: borde y esquinas de card, sin padding, para que la barra de filtros, la tabla y el
+// paginado lleguen hasta el borde. Quien lo usa pone el padding donde haga falta.
+export const CARD_CLASSES = 'overflow-hidden rounded-xl border border-hairline bg-white'
+
+// Encabezado de una card: título a la izquierda, acción a la derecha, separados del cuerpo por un divisor.
+export const CARD_HEADER_CLASSES =
+  'flex items-center justify-between gap-3 border-b border-hairline px-4 py-4 sm:px-6'
+
+// Barra de filtros arriba de una tabla, dentro de la misma card.
+export const FILTER_BAR_CLASSES =
+  'flex flex-wrap items-end gap-4 border-b border-hairline px-4 py-4 sm:px-6'
+
+// Pie de una card, con el paginado.
+export const CARD_FOOTER_CLASSES = 'border-t border-hairline px-4 py-3 sm:px-6'
+
+// Tarjetas de resumen del Inicio: etiqueta chica arriba y el dato grande abajo.
+export const STAT_CARD_CLASSES =
+  'rounded-xl border border-hairline bg-white p-4 sm:p-6'
+
+export const STAT_LABEL_CLASSES = 'text-[13px] font-medium text-muted'
+
+export const STAT_VALUE_CLASSES = 'mt-1 text-[28px] font-semibold text-ink'
+
+// Navegación del panel en píldora. El tinte de la activa sale de `brand-light` con opacidad: no hay token nuevo.
+export const NAV_LINK_CLASSES =
+  'rounded-lg px-3 py-1.5 text-sm font-medium text-muted hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-light'
+
+export const NAV_LINK_ACTIVE_CLASSES =
+  'rounded-lg bg-brand-light/15 px-3 py-1.5 text-sm font-semibold text-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-light'
+
+// Número del paso (1 y 2) delante del título de cada sección de la página pública.
+export const STEP_NUMBER_CLASSES =
+  'inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-[13px] font-semibold text-white'
+
 export const TABLE_WRAPPER_CLASSES =
   'overflow-x-auto rounded-xl border border-hairline bg-white'
 

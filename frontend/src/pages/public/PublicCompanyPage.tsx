@@ -232,35 +232,40 @@ export function PublicCompanyPage() {
               </div>
             )}
 
-            <CompanyBusinessHours
-              hours={businessHours.hours}
-              error={businessHours.error}
-              isLoading={businessHours.isLoading}
-            />
-
-            {services.length === 0 ? (
-              <p className={`${MUTED_TEXT_CLASSES} text-center`}>
-                Todavía no hay servicios cargados
-              </p>
-            ) : (
-              <ServiceSlotPicker
-                // Tras una reserva, el selector vuelve a empezar: sin servicio ni fecha elegidos.
-                key={booking.bookingCount}
-                services={services}
-                timezone={company.timezone}
-                queryKey={(serviceId, date) => [
-                  'availability',
-                  slug,
-                  serviceId,
-                  date,
-                ]}
-                fetchAvailability={(serviceId, date) =>
-                  getAvailability(slug, serviceId, date)
-                }
-                onSelect={booking.startBooking}
-                onAvailabilityError={handleAvailabilityError}
-              />
-            )}
+            <div className="flex flex-wrap items-start gap-8">
+              <div className="flex-[999_1_560px] space-y-8">
+              {services.length === 0 ? (
+                <p className={`${MUTED_TEXT_CLASSES} text-center`}>
+                  Todavía no hay servicios cargados
+                </p>
+              ) : (
+                <ServiceSlotPicker
+                  // Tras una reserva, el selector vuelve a empezar: sin servicio ni fecha elegidos.
+                  key={booking.bookingCount}
+                  services={services}
+                  timezone={company.timezone}
+                  queryKey={(serviceId, date) => [
+                    'availability',
+                    slug,
+                    serviceId,
+                    date,
+                  ]}
+                  fetchAvailability={(serviceId, date) =>
+                    getAvailability(slug, serviceId, date)
+                  }
+                  onSelect={booking.startBooking}
+                  onAvailabilityError={handleAvailabilityError}
+                />
+              )}
+              </div>
+              <div className="flex-[1_1_300px]">
+                <CompanyBusinessHours
+                  hours={businessHours.hours}
+                  error={businessHours.error}
+                  isLoading={businessHours.isLoading}
+                />
+              </div>
+            </div>
 
             {booking.isBooked && (
               <p role="status" className={SUCCESS_CLASSES}>

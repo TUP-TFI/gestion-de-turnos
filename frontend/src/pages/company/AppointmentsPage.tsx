@@ -16,6 +16,7 @@ import {
   ORIGIN_LABELS,
   STATUS_LABELS,
 } from '../../lib/appointmentLabels'
+import { formatDateInZone, formatTimeInZone } from '../../lib/companyTime'
 import { formatInCompanyZone } from '../../lib/formatInCompanyZone'
 import { formatPageTotal } from '../../lib/pageRange'
 import { telHref } from '../../lib/phoneLink'
@@ -24,7 +25,9 @@ import {
   appointmentNotice,
 } from '../../lib/whatsappMessages'
 import {
+  CARD_CLASSES,
   ERROR_CLASSES,
+  FILTER_BAR_CLASSES,
   INPUT_CLASSES,
   LABEL_CLASSES,
   LINK_CLASSES,
@@ -35,7 +38,6 @@ import {
   SECONDARY_BUTTON_CLASSES,
   TABLE_CELL_CLASSES,
   TABLE_HEAD_CLASSES,
-  TABLE_WRAPPER_CLASSES,
 } from '../../lib/formStyles'
 import type {
   AppointmentOrigin,
@@ -171,8 +173,27 @@ export function AppointmentsPage() {
         </Link>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div>
+      {/* Arriba de la card y no en la fila: al cancelar, la agenda abre en Pendientes y el turno ya no está. */}
+      {cancel.notice && (
+        <DismissibleNotice
+          key={cancel.notice.id}
+          kind={cancel.notice.kind}
+          onDismiss={cancel.dismissNotice}
+          actions={
+            <NoticeWhatsAppLink
+              appointment={cancel.notice.appointment}
+              companyName={company?.name}
+              timezone={branding?.timezone}
+            />
+          }
+        >
+          {cancel.notice.text}
+        </DismissibleNotice>
+      )}
+
+      <div className={CARD_CLASSES}>
+        <div className={FILTER_BAR_CLASSES}>
+        <div className="min-w-40 flex-1">
           <label htmlFor="status" className={LABEL_CLASSES}>
             Estado
           </label>
@@ -188,7 +209,7 @@ export function AppointmentsPage() {
             <option value="CANCELLED">{STATUS_LABELS.CANCELLED}</option>
           </select>
         </div>
-        <div>
+        <div className="min-w-40 flex-1">
           <label htmlFor="origin" className={LABEL_CLASSES}>
             Origen
           </label>
@@ -203,7 +224,7 @@ export function AppointmentsPage() {
             <option value="MANUAL">{ORIGIN_LABELS.MANUAL}</option>
           </select>
         </div>
-        <div>
+        <div className="min-w-40 flex-1">
           <label htmlFor="rescheduled" className={LABEL_CLASSES}>
             Reprogramado
           </label>
@@ -222,81 +243,67 @@ export function AppointmentsPage() {
             <option value="false">No</option>
           </select>
         </div>
-      </div>
-
-      {/* Con la consulta fallida no hay fila de total, y el botón no puede quedar sin salida. Si no, vive en el total. */}
-      {hasChangedView && error && (
-        <div>
-          <button
-            type="button"
-            onClick={clearFilters}
-            className={SECONDARY_BUTTON_CLASSES}
-          >
-            Limpiar filtros
-          </button>
         </div>
-      )}
 
-      {/* Arriba de la tabla y no en la fila: al cancelar, la agenda abre en Pendientes y el turno ya no está. */}
-      {cancel.notice && (
-        <DismissibleNotice
-          key={cancel.notice.id}
-          kind={cancel.notice.kind}
-          onDismiss={cancel.dismissNotice}
-          actions={
-            <NoticeWhatsAppLink
-              appointment={cancel.notice.appointment}
-              companyName={company?.name}
-              timezone={branding?.timezone}
-            />
-          }
-        >
-          {cancel.notice.text}
-        </DismissibleNotice>
-      )}
-
-      {(isLoading || isOutOfRange) && (
-        <p className={MUTED_TEXT_CLASSES}>Cargando...</p>
-      )}
-
-      {error && (
-        <p role="alert" className={ERROR_CLASSES}>
-          {error}
-        </p>
-      )}
-
-      {appointments && showResults && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className={MUTED_TEXT_CLASSES}>
-            {formatPageTotal(appointments, 'turno', 'turnos')}
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <p className={MUTED_TEXT_CLASSES} aria-live="polite">
-              {isRefreshing ? 'Actualizando...' : ''}
-            </p>
-            {hasChangedView && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className={SECONDARY_BUTTON_CLASSES}
-              >
-                Limpiar filtros
-              </button>
-            )}
+        {/* Con la consulta fallida no hay fila de total, y el botón no puede quedar sin salida. Si no, vive en el total. */}
+        {hasChangedView && error && (
+          <div className="px-4 py-3 sm:px-6">
+            <button
+              type="button"
+              onClick={clearFilters}
+              className={SECONDARY_BUTTON_CLASSES}
+            >
+              Limpiar filtros
+            </button>
           </div>
-        </div>
-      )}
+        )}
 
-      {!isLoading && !error && !isOutOfRange && rows.length === 0 && (
-        <p className={`${MUTED_TEXT_CLASSES} text-center`}>{emptyText}</p>
-      )}
+        {(isLoading || isOutOfRange) && (
+          <p className={`${MUTED_TEXT_CLASSES} px-4 py-4 sm:px-6`}>
+            Cargando...
+          </p>
+        )}
 
-      {/* Sin la zona de la empresa no se puede mostrar la hora: si falla, solo el error. */}
-      {branding && rows.length > 0 && !isOutOfRange && (
-        <div
-          aria-busy={isRefreshing}
-          className={`${TABLE_WRAPPER_CLASSES} transition-opacity ${isRefreshing ? 'opacity-60' : ''}`}
-        >
+        {error && (
+          <p role="alert" className={`${ERROR_CLASSES} m-4 sm:mx-6`}>
+            {error}
+          </p>
+        )}
+
+        {appointments && showResults && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
+            <p className={MUTED_TEXT_CLASSES}>
+              {formatPageTotal(appointments, 'turno', 'turnos')}
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className={MUTED_TEXT_CLASSES} aria-live="polite">
+                {isRefreshing ? 'Actualizando...' : ''}
+              </p>
+              {hasChangedView && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className={SECONDARY_BUTTON_CLASSES}
+                >
+                  Limpiar filtros
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {!isLoading && !error && !isOutOfRange && rows.length === 0 && (
+          <p className={`${MUTED_TEXT_CLASSES} px-4 py-6 text-center`}>
+            {emptyText}
+          </p>
+        )}
+
+        {/* Sin la zona de la empresa no se puede mostrar la hora: si falla, solo el error. */}
+        {branding && rows.length > 0 && !isOutOfRange && (
+          <div
+            aria-busy={isRefreshing}
+            className={`overflow-x-auto transition-opacity ${isRefreshing ? 'opacity-60' : ''}`}
+          >
           <table className="w-full text-left text-sm text-body">
             <thead className={TABLE_HEAD_CLASSES}>
               <tr>
@@ -338,10 +345,18 @@ export function AppointmentsPage() {
                 return (
                   <tr key={appointment.id}>
                     <td className={`${TABLE_CELL_CLASSES} whitespace-nowrap`}>
-                      {formatInCompanyZone(
-                        appointment.startDateTime,
-                        branding.timezone,
-                      )}
+                      <p className="font-semibold text-ink">
+                        {formatTimeInZone(
+                          appointment.startDateTime,
+                          branding.timezone,
+                        )}
+                      </p>
+                      <p className={MUTED_TEXT_CLASSES}>
+                        {formatDateInZone(
+                          appointment.startDateTime,
+                          branding.timezone,
+                        )}
+                      </p>
                     </td>
                     <td className={`${TABLE_CELL_CLASSES} font-medium text-ink`}>
                       {appointment.serviceName}
@@ -426,8 +441,17 @@ export function AppointmentsPage() {
               })}
             </tbody>
           </table>
-        </div>
-      )}
+          </div>
+        )}
+
+        {appointments && !isOutOfRange && (
+          <Pagination
+            page={appointments.page}
+            totalPages={appointments.totalPages}
+            onChange={changePage}
+          />
+        )}
+      </div>
 
       {branding && cancel.target && (
         <AdminCancelAppointmentModal
@@ -440,14 +464,6 @@ export function AppointmentsPage() {
           isLoading={cancel.isLoading}
           onConfirm={cancel.confirm}
           onClose={cancel.close}
-        />
-      )}
-
-      {appointments && !isOutOfRange && (
-        <Pagination
-          page={appointments.page}
-          totalPages={appointments.totalPages}
-          onChange={changePage}
         />
       )}
     </section>

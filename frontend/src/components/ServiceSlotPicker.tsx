@@ -4,15 +4,17 @@ import { ApiRequestError } from '../api/client'
 import {
   BADGE_CLASSES,
   BADGE_VARIANT_CLASSES,
+  CARD_CLASSES,
+  CARD_HEADER_CLASSES,
   CARD_TITLE_CLASSES,
   COMPANY_BUTTON_CLASSES,
   INPUT_CLASSES,
   LABEL_CLASSES,
   MUTED_TEXT_CLASSES,
   NOTICE_CLASSES,
-  PAGE_TITLE_CLASSES,
   SERVICE_CARD_CLASSES,
   SERVICE_CARD_SELECTED_CLASSES,
+  STEP_NUMBER_CLASSES,
 } from '../lib/formStyles'
 import type {
   Availability,
@@ -109,8 +111,16 @@ export function ServiceSlotPicker({
 
   return (
     <div className="space-y-8">
-      <section className="space-y-4">
-        <h2 className={PAGE_TITLE_CLASSES}>Elegí un servicio</h2>
+      <section className={CARD_CLASSES}>
+        <div className={CARD_HEADER_CLASSES}>
+          <h2 className={`${CARD_TITLE_CLASSES} flex items-center gap-3`}>
+            <span aria-hidden="true" className={STEP_NUMBER_CLASSES}>
+              1
+            </span>
+            Elegí un servicio
+          </h2>
+        </div>
+        <div className="space-y-4 p-4 sm:p-6">
 
         {serviceGone && (
           <p role="status" className={NOTICE_CLASSES}>
@@ -178,15 +188,22 @@ export function ServiceSlotPicker({
             )
           })}
         </ul>
+        </div>
       </section>
 
-      <section ref={dateSectionRef} className="space-y-4">
-        <h2 className={PAGE_TITLE_CLASSES}>
-          {service
-            ? `Elegí día y horario para ${service.name}`
-            : 'Elegí día y horario'}
-        </h2>
+      <section ref={dateSectionRef} className={CARD_CLASSES}>
+        <div className={CARD_HEADER_CLASSES}>
+          <h2 className={`${CARD_TITLE_CLASSES} flex items-center gap-3`}>
+            <span aria-hidden="true" className={STEP_NUMBER_CLASSES}>
+              2
+            </span>
+            {service
+              ? `Elegí día y horario para ${service.name}`
+              : 'Elegí día y horario'}
+          </h2>
+        </div>
 
+        <div className="p-4 sm:p-6">
         <SlotPicker
           timezone={timezone}
           enabled={service !== null}
@@ -204,6 +221,7 @@ export function ServiceSlotPicker({
           onAvailabilityError={handleAvailabilityError}
           dateInputRef={dateInputRef}
         />
+        </div>
       </section>
     </div>
   )
