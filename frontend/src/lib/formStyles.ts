@@ -101,6 +101,7 @@ export const BADGE_VARIANT_CLASSES = {
   success: 'bg-emerald-50 text-emerald-700',
   neutral: 'bg-surface-card text-muted',
   warning: 'bg-amber-50 text-amber-700',
+  info: 'bg-blue-50 text-blue-700',
 }
 
 export const LINK_CLASSES = 'font-medium text-ink hover:underline'
