@@ -53,5 +53,5 @@ test('un cliente nuevo reserva un turno y lo ve en Mis turnos', async ({ page })
 
   await page.getByRole('link', { name: 'Ver mis turnos' }).click()
   const appointment = page.getByRole('listitem').filter({ hasText: 'Corte de pelo' })
-  await expect(appointment).toContainText('Pendiente')
+  await expect(appointment).toContainText('Confirmado')
 })

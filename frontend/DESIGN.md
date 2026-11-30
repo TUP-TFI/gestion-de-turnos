@@ -95,7 +95,7 @@ Píldora de 13px / 500.
 | :--- | :--- |
 | `success` (verde) | Activo, confirmado |
 | `neutral` (gris) | Inactivo, cancelado |
-| `warning` (ámbar) | Pendiente |
+| `warning` (ámbar) | Confirmado (turno `PENDING`) |
 
 Sirve de guía para los estados de turnos.
 

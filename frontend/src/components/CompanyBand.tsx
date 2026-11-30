@@ -72,7 +72,7 @@ export function CompanyBand({
               className={COMPANY_BAND_BUTTON_CLASSES}
               aria-label={
                 pendingCount > 0
-                  ? `Mis turnos, ${pendingCount} ${pendingCount === 1 ? 'pendiente' : 'pendientes'}`
+                  ? `Mis turnos, ${pendingCount} ${pendingCount === 1 ? 'próximo' : 'próximos'}`
                   : undefined
               }
             >

@@ -49,7 +49,7 @@ const PRICE_FORMAT = new Intl.NumberFormat('es-AR', {
   currency: 'ARS',
 })
 
-// La agenda abre en Pendientes. 'ALL' es solo del front y quiere decir "sin filtro": nunca viaja al back.
+// La agenda abre en Confirmados. 'ALL' es solo del front y quiere decir "sin filtro": nunca viaja al back.
 type StatusView = AppointmentStatus | 'ALL'
 
 const DEFAULT_STATUS: StatusView = 'PENDING'
@@ -145,7 +145,7 @@ export function AppointmentsPage() {
 
   const error = brandingError ?? appointmentsError
   const isLoading = isLoadingBranding || isLoadingAppointments
-  // Distinta de la vista por defecto: Pendientes, sin origen ni reprogramado.
+  // Distinta de la vista por defecto: Confirmados, sin origen ni reprogramado.
   const hasChangedView = Boolean(
     statusView !== DEFAULT_STATUS ||
       filters.origin ||
@@ -173,7 +173,7 @@ export function AppointmentsPage() {
         </Link>
       </div>
 
-      {/* Arriba de la card y no en la fila: al cancelar, la agenda abre en Pendientes y el turno ya no está. */}
+      {/* Arriba de la card y no en la fila: al cancelar, la agenda abre en Confirmados y el turno ya no está. */}
       {cancel.notice && (
         <DismissibleNotice
           key={cancel.notice.id}
