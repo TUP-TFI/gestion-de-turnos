@@ -47,6 +47,11 @@ export const ROW_DANGER_BUTTON_CLASSES =
 export const FIELDSET_CLASSES =
   'space-y-4 rounded-xl border border-hairline bg-white p-4 shadow-sm sm:p-6'
 
+// Tarjeta desplegable (<details>): igual que FIELDSET_CLASSES pero sin space-y, que con la tarjeta cerrada le dejaría
+// margen abajo al <summary>. El contenido lleva su propio margen arriba.
+export const COLLAPSIBLE_CARD_CLASSES =
+  'rounded-xl border border-hairline bg-white p-4 shadow-sm sm:p-6'
+
 // Contenedor de tabla o sección: borde y esquinas de card, sin padding, para que la barra de filtros, la tabla y el
 // paginado lleguen hasta el borde. Quien lo usa pone el padding donde haga falta.
 export const CARD_CLASSES = 'overflow-hidden rounded-xl border border-hairline bg-white'
