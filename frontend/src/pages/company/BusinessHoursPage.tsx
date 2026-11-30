@@ -5,8 +5,8 @@ import { useBusinessHours } from '../../hooks/useBusinessHours'
 import { useSaveBusinessHours } from '../../hooks/useSaveBusinessHours'
 import { DAY_OF_WEEK_LABELS, DAYS_OF_WEEK } from '../../lib/daysOfWeek'
 import {
+  COLLAPSIBLE_CARD_CLASSES,
   ERROR_CLASSES,
-  FIELDSET_CLASSES,
   INPUT_CLASSES,
   LABEL_CLASSES,
   MUTED_TEXT_CLASSES,
@@ -84,6 +84,24 @@ function findSlotErrors(slots: EditableSlot[]): SlotErrors {
   return errors
 }
 
+// Lo que se lee en la línea del día cuando está cerrado el desplegable: "Cerrado", "Abierto las 24 horas" o las
+// franjas en orden, por ejemplo "09:00 a 13:00 y 14:00 a 18:00".
+function summarizeDay(daySlots: EditableSlot[]): string {
+  if (daySlots.length === 0) {
+    return 'Cerrado'
+  }
+  if (daySlots.length === 1 && isFullDay(daySlots[0].startTime, daySlots[0].endTime)) {
+    return FULL_DAY_LABEL
+  }
+  const ranges = [...daySlots]
+    .sort((a, b) => a.startTime.localeCompare(b.startTime))
+    .map((slot) => `${slot.startTime || '--:--'} a ${slot.endTime || '--:--'}`)
+  if (ranges.length === 1) {
+    return ranges[0]
+  }
+  return `${ranges.slice(0, -1).join(', ')} y ${ranges[ranges.length - 1]}`
+}
+
 export function BusinessHoursPage() {
   const { hours, error, isLoading } = useBusinessHours()
 
@@ -110,6 +128,33 @@ function BusinessHoursForm({ initialHours }: { initialHours: BusinessHours[] }) 
   const hasSlotErrors = Object.keys(slotErrors).length > 0
   // Franjas que tenía cada día antes de marcarlo como abierto las 24 horas, para devolverlas al desmarcarlo.
   const slotsBeforeFullDay = useRef(new Map<DayOfWeek, EditableSlot[]>())
+  // Días con el desplegable abierto. Arrancan todos cerrados: la página se lee como un resumen de la semana.
+  const [openDays, setOpenDays] = useState<Set<DayOfWeek>>(() => new Set())
+
+  function setDayOpen(day: DayOfWeek, isOpen: boolean) {
+    setOpenDays((current) => {
+      if (current.has(day) === isOpen) {
+        return current
+      }
+      const next = new Set(current)
+      if (isOpen) {
+        next.add(day)
+      } else {
+        next.delete(day)
+      }
+      return next
+    })
+  }
+
+  // Un campo vacío dentro de un día cerrado: el navegador no puede mostrar su aviso en un campo oculto, y el botón
+  // parecería no hacer nada. Se abre el día antes de que el navegador lo enfoque; onToggle lo pasa después al estado.
+  function handleInvalid(event: FormEvent<HTMLFormElement>) {
+    const dayDetails = (event.target as HTMLElement).closest('details')
+    if (dayDetails) {
+      dayDetails.open = true
+    }
+    handleInvalidField(event)
+  }
 
   // Al cambiar el horario aparece el botón de guardar y se borran el resultado del último guardado y los
   // errores de cada franja.
@@ -190,6 +235,9 @@ function BusinessHoursForm({ initialHours }: { initialHours: BusinessHours[] }) 
     const errors = findSlotErrors(slots)
     setSlotErrors(errors)
     if (Object.keys(errors).length > 0) {
+      // Se abren los días con error, para que se vea el mensaje debajo de cada franja.
+      const daysWithErrors = slots.filter((slot) => errors[slot.key]).map((slot) => slot.dayOfWeek)
+      setOpenDays((current) => new Set([...current, ...daysWithErrors]))
       return
     }
     save(
@@ -206,7 +254,7 @@ function BusinessHoursForm({ initialHours }: { initialHours: BusinessHours[] }) 
     <form
       className="space-y-6"
       onSubmit={handleSubmit}
-      onInvalidCapture={handleInvalidField}
+      onInvalidCapture={handleInvalid}
       onInputCapture={resetFieldValidity}
     >
       <div className="space-y-1">
@@ -225,103 +273,115 @@ function BusinessHoursForm({ initialHours }: { initialHours: BusinessHours[] }) 
           daySlots.length === 1 && isFullDay(daySlots[0].startTime, daySlots[0].endTime)
             ? daySlots[0]
             : null
+        const hasDayErrors = daySlots.some((slot) => slotErrors[slot.key])
         return (
-          <fieldset key={day} className={FIELDSET_CLASSES}>
-            <legend className="px-2 text-sm font-semibold text-ink">
-              {DAY_OF_WEEK_LABELS[day]}
-            </legend>
+          <details
+            key={day}
+            open={openDays.has(day)}
+            onToggle={(event) => setDayOpen(day, event.currentTarget.open)}
+            className={COLLAPSIBLE_CARD_CLASSES}
+          >
+            <summary className="cursor-pointer rounded text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-light">
+              <span className="font-semibold text-ink">{DAY_OF_WEEK_LABELS[day]}</span>
+              <span className="text-muted"> · {summarizeDay(daySlots)}</span>
+              {hasDayErrors && <span className="font-medium text-red-700"> · Revisar</span>}
+            </summary>
 
-            {/* Primero la decisión del día y después el detalle, igual que "Cerrado todo el día" en las excepciones. */}
-            <div className="flex items-center gap-2">
-              <input
-                id={`${day}-full-day`}
-                type="checkbox"
-                checked={fullDaySlot !== null}
-                onChange={(event) => setFullDay(day, event.target.checked)}
-                className="h-4 w-4"
-              />
-              <label htmlFor={`${day}-full-day`} className="text-sm text-ink">
-                {FULL_DAY_LABEL}
-              </label>
-            </div>
+            <fieldset className="mt-4 space-y-4">
+              <legend className="sr-only">{DAY_OF_WEEK_LABELS[day]}</legend>
 
-            {fullDaySlot ? (
-              <div className="space-y-2">
-                <div className="sm:w-1/3">
-                  <IntervalField
-                    id={`${fullDaySlot.key}-interval`}
-                    value={fullDaySlot.intervalMinutes}
-                    onChange={(value) => updateSlot(fullDaySlot.key, 'intervalMinutes', value)}
-                  />
-                </div>
-                <SlotPreview slot={fullDaySlot} />
+              {/* Primero la decisión del día y después el detalle, igual que "Cerrado todo el día" en las excepciones. */}
+              <div className="flex items-center gap-2">
+                <input
+                  id={`${day}-full-day`}
+                  type="checkbox"
+                  checked={fullDaySlot !== null}
+                  onChange={(event) => setFullDay(day, event.target.checked)}
+                  className="h-4 w-4"
+                />
+                <label htmlFor={`${day}-full-day`} className="text-sm text-ink">
+                  {FULL_DAY_LABEL}
+                </label>
               </div>
-            ) : (
-              <>
-                {daySlots.length === 0 && <p className={MUTED_TEXT_CLASSES}>Cerrado</p>}
 
-                {daySlots.map((slot) => (
-                  <div key={slot.key} className="space-y-2">
-                    <div className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
-                      <div>
-                        <label htmlFor={`${slot.key}-start`} className={LABEL_CLASSES}>
-                          Desde *
-                        </label>
-                        <input
-                          id={`${slot.key}-start`}
-                          type="time"
-                          required
-                          value={slot.startTime}
-                          onChange={(event) => updateSlot(slot.key, 'startTime', event.target.value)}
-                          className={INPUT_CLASSES}
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor={`${slot.key}-end`} className={LABEL_CLASSES}>
-                          Hasta *
-                        </label>
-                        <input
-                          id={`${slot.key}-end`}
-                          type="time"
-                          required
-                          value={slot.endTime}
-                          onChange={(event) => updateSlot(slot.key, 'endTime', event.target.value)}
-                          className={INPUT_CLASSES}
-                        />
-                      </div>
-                      <IntervalField
-                        id={`${slot.key}-interval`}
-                        value={slot.intervalMinutes}
-                        onChange={(value) => updateSlot(slot.key, 'intervalMinutes', value)}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeSlot(slot.key)}
-                        className={SECONDARY_BUTTON_CLASSES}
-                      >
-                        Quitar
-                      </button>
-                    </div>
-                    {/* Con error, el mensaje ya dice qué corregir: la vista previa no aporta. */}
-                    {!slotErrors[slot.key] && <SlotPreview slot={slot} />}
-                    {slotErrors[slot.key] && (
-                      <p role="alert" className={ERROR_CLASSES}>
-                        {slotErrors[slot.key]}
-                      </p>
-                    )}
+              {fullDaySlot ? (
+                <div className="space-y-2">
+                  <div className="sm:w-1/3">
+                    <IntervalField
+                      id={`${fullDaySlot.key}-interval`}
+                      value={fullDaySlot.intervalMinutes}
+                      onChange={(value) => updateSlot(fullDaySlot.key, 'intervalMinutes', value)}
+                    />
                   </div>
-                ))}
+                  <SlotPreview slot={fullDaySlot} />
+                </div>
+              ) : (
+                <>
+                  {daySlots.length === 0 && <p className={MUTED_TEXT_CLASSES}>Cerrado</p>}
 
-                <button
-                  type="button"
-                  onClick={() => addSlot(day)}
-                  className={SECONDARY_BUTTON_CLASSES}
-                >
-                  Agregar franja
-                </button>
-              </>
-            )}
-          </fieldset>
+                  {daySlots.map((slot) => (
+                    <div key={slot.key} className="space-y-2">
+                      <div className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+                        <div>
+                          <label htmlFor={`${slot.key}-start`} className={LABEL_CLASSES}>
+                            Desde *
+                          </label>
+                          <input
+                            id={`${slot.key}-start`}
+                            type="time"
+                            required
+                            value={slot.startTime}
+                            onChange={(event) => updateSlot(slot.key, 'startTime', event.target.value)}
+                            className={INPUT_CLASSES}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor={`${slot.key}-end`} className={LABEL_CLASSES}>
+                            Hasta *
+                          </label>
+                          <input
+                            id={`${slot.key}-end`}
+                            type="time"
+                            required
+                            value={slot.endTime}
+                            onChange={(event) => updateSlot(slot.key, 'endTime', event.target.value)}
+                            className={INPUT_CLASSES}
+                          />
+                        </div>
+                        <IntervalField
+                          id={`${slot.key}-interval`}
+                          value={slot.intervalMinutes}
+                          onChange={(value) => updateSlot(slot.key, 'intervalMinutes', value)}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeSlot(slot.key)}
+                          className={SECONDARY_BUTTON_CLASSES}
+                        >
+                          Quitar
+                        </button>
+                      </div>
+                      {/* Con error, el mensaje ya dice qué corregir: la vista previa no aporta. */}
+                      {!slotErrors[slot.key] && <SlotPreview slot={slot} />}
+                      {slotErrors[slot.key] && (
+                        <p role="alert" className={ERROR_CLASSES}>
+                          {slotErrors[slot.key]}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+
+                  <button
+                    type="button"
+                    onClick={() => addSlot(day)}
+                    className={SECONDARY_BUTTON_CLASSES}
+                  >
+                    Agregar franja
+                  </button>
+                </>
+              )}
+            </fieldset>
+          </details>
         )
       })}
 
