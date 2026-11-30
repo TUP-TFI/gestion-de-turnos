@@ -187,8 +187,9 @@ export function MyAppointmentsPage() {
                             <AppointmentStatusBadge appointment={appointment} />
                           </div>
                           {/* Solo las acciones que se pueden usar: un botón gris no le sirve al cliente, el motivo sí. */}
+                          {/* En mobile los botones van en su propia fila, debajo del turno, para no apretar el texto. */}
                           {(appointment.canReschedule || appointment.canCancel) && (
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex basis-full flex-wrap gap-2 sm:basis-auto">
                               {appointment.canReschedule && (
                                 <button
                                   type="button"

@@ -160,7 +160,7 @@ function UpcomingBlock({ appointments, timezone, onCancel }: UpcomingBlockProps)
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-ink">
+                  <p className="text-sm font-medium break-words text-ink">
                     {formatTimeInZone(appointment.startDateTime, timezone)} ·{' '}
                     {appointment.client.name}
                   </p>
