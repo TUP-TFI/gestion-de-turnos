@@ -24,7 +24,7 @@ Guía visual del front: panel de sistema, panel de empresa y página pública de
 | `brand-dark` | `#2c5568` | Ítem activo de la navegación |
 | `brand-light` | `#74a4bc` | Anillo de foco |
 
-Semánticos (paleta de Tailwind, sin tokens propios): éxito `emerald`, advertencia `amber`, error `red`.
+Semánticos (paleta de Tailwind, sin tokens propios): éxito `emerald`, advertencia `amber`, error `red`, turno confirmado `blue`.
 
 **Qué evitar:** el acento `brand` nunca va en el botón principal; solo en el título del panel, la navegación activa y el foco.
 

@@ -11,7 +11,7 @@ interface UseCompanyStatusResult {
 }
 
 function deactivationMessage(name: string): string {
-  return `¿Desactivar "${name}"? Se cancelan sus turnos pendientes y su admin no va a poder iniciar sesión. Después vas a ver la lista para avisarle a cada cliente por WhatsApp.`
+  return `¿Desactivar "${name}"? Se cancelan sus turnos futuros y su admin no va a poder iniciar sesión. Después vas a ver la lista para avisarle a cada cliente por WhatsApp.`
 }
 
 function changeStatus(company: Company): Promise<Company> {

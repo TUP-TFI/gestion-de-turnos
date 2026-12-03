@@ -158,7 +158,7 @@ export function AppointmentsPage() {
   let emptyText = 'No hay turnos con estos filtros'
   if (!filters.origin && filters.rescheduled === undefined) {
     if (statusView === 'PENDING') {
-      emptyText = 'No hay turnos pendientes'
+      emptyText = 'No hay turnos confirmados'
     } else if (statusView === 'ALL') {
       emptyText = 'Todavía no hay turnos'
     }

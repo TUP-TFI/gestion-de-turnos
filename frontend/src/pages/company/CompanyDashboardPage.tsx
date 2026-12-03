@@ -11,6 +11,7 @@ import { usePublicCompany } from '../../hooks/usePublicCompany'
 import {
   formatDayMonthInZone,
   formatTimeInZone,
+  formatTimeWithDayInZone,
   formatTodayInZone,
   isInFuture,
 } from '../../lib/companyTime'
@@ -290,7 +291,7 @@ export function CompanyDashboardPage() {
               {nextAppointment ? (
                 <>
                   <p className={STAT_VALUE_CLASSES}>
-                    {formatTimeInZone(
+                    {formatTimeWithDayInZone(
                       nextAppointment.startDateTime,
                       branding.timezone,
                     )}

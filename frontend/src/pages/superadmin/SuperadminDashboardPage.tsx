@@ -45,7 +45,7 @@ export function SuperadminDashboardPage() {
             <div>
               <h2 className={CARD_TITLE_CLASSES}>Turnos en la plataforma</h2>
               <p className={MUTED_TEXT_CLASSES}>
-                De todas las empresas y en cualquier estado: pendientes, completados y cancelados.
+                De todas las empresas y en cualquier estado: confirmados, completados y cancelados.
               </p>
             </div>
             <dl>
