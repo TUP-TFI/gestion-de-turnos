@@ -26,7 +26,7 @@ Guía visual del front: panel de sistema, panel de empresa y página pública de
 
 Semánticos (paleta de Tailwind, sin tokens propios): éxito `emerald`, advertencia `amber`, error `red`.
 
-**Qué evitar:** el acento `brand` nunca va en el botón principal; solo en el título del panel, la navegación activa y el foco.
+**Qué evitar:** el acento `brand` nunca va en el botón principal; solo en el título del panel, la navegación activa, el foco y el ícono de la app (sección 14).
 
 ## 3. Tipografía
 
@@ -111,3 +111,7 @@ El total sobre una tabla paginada dice "N turnos" con una sola página, y "21–
 ## 13. Cómo usarlo
 
 Toda pantalla nueva usa las constantes de `src/lib/formStyles.ts`. No se arman botones, inputs, tablas ni badges con clases sueltas. Si falta una variante, se agrega ahí.
+
+## 14. Ícono de la app
+
+El favicon (`public/favicon.svg`) es un calendario blanco sobre un cuadrado redondeado `brand`, con el encabezado y algunos días en `brand-light`. Es el mismo en el panel y en la página pública: identifica a la app, no a la empresa. El fondo sólido hace que se vea en pestañas claras y oscuras. `theme-color` en `index.html` usa el mismo `brand`, para la barra del navegador en el celular.
