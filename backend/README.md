@@ -80,7 +80,7 @@ Configuración del servicio en Render:
 | Dockerfile Path | `./Dockerfile` |
 | Health Check Path | `/actuator/health` |
 | Environment | `SPRING_PROFILES_ACTIVE=prod` y las variables `prod` de la tabla de [Variables de entorno](#variables-de-entorno) |
-| Auto-Deploy | On Commit |
+| Auto-Deploy | After CI Checks Pass: despliega cada commit de `main` solo si su CI terminó en verde |
 
 Probar la imagen antes de subirla:
 
@@ -134,6 +134,21 @@ En las dos, un slug inexistente responde `404 COMPANY_NOT_FOUND` y una empresa d
 - `services`: los servicios activos, ordenados por nombre, con `id`, `name`, `description`, `price` y `durationMinutes`.
 
 Una empresa desactivada no da error, a diferencia del registro y el login: responde `200` con `status: "INACTIVE"` y `services` vacío, para que la página muestre que el negocio no está disponible. Un slug inexistente responde `404 COMPANY_NOT_FOUND`.
+
+### Servicios de la empresa
+
+El catálogo de servicios del panel. Todas las rutas usan la empresa de la sesión:
+
+| Ruta | Respuesta |
+| :--- | :--- |
+| `GET /api/company/services` | `200` con los servicios, activos e inactivos, ordenados por nombre. |
+| `GET /api/company/services/{id}` | `200` con el servicio. |
+| `POST /api/company/services` | `201` con el servicio creado, en `ACTIVE`. |
+| `PUT /api/company/services/{id}` | `200` con el servicio actualizado. |
+| `POST /api/company/services/{id}/deactivate` y `/activate` | `200` con el servicio en su nuevo estado. Desactivar no cancela sus turnos: solo deja de ofrecerse (regla 23). |
+| `GET /api/company/services/{id}/future-appointments` | `200` con `{ count }`: los turnos `PENDING` futuros del servicio, para avisar antes de desactivarlo. |
+
+El body del alta y la edición es `{ name, description, price, durationMinutes }`: el precio, de hasta 8 dígitos y 2 decimales, y la duración, de 1 a 1440 minutos. Un servicio inexistente o de otra empresa responde `404 SERVICE_NOT_FOUND`. Editar el precio o la duración no cambia los turnos ya reservados, que guardan su propia copia (regla 24).
 
 ### Marca de la empresa
 
@@ -220,7 +235,7 @@ Tampoco ofrece el horario actual del turno. Da `404 APPOINTMENT_NOT_FOUND` o `40
 | Fecha nueva más allá de la anticipación máxima | `400 BOOKING_TOO_FAR` |
 | Horario ocupado, fuera de la grilla o igual al actual | `409 SLOT_UNAVAILABLE` |
 
-Valida en el orden de la tabla, con el mismo lock de la empresa que la reserva. No publica `NotificationRequestedEvent`, igual que la cancelación.
+Valida en el orden de la tabla, con el mismo lock de la empresa que la reserva. Tampoco avisa, igual que la cancelación.
 
 ### Horarios disponibles
 
@@ -233,6 +248,8 @@ Valida en el orden de la tabla, con el mismo lock de la empresa que la reserva. 
 | Servicio inexistente, inactivo o de otra empresa | `404 SERVICE_NOT_FOUND` |
 | `date` con otro formato | `400 VALIDATION_ERROR` |
 | Sin `date` | `400 BAD_REQUEST` |
+
+Una franja que termina a las 23:59 se toma como hasta la medianoche (`DayWindow.END_OF_DAY`), porque la base no deja guardar 00:00 como fin. Así, una franja de 18:00 a 23:59 con turnos cada 30 minutos ofrece el de las 23:30, y "Abierto las 24 horas" es la franja de 00:00 a 23:59. Una franja que cruza la medianoche (por ejemplo, de 20:00 a 02:00) queda fuera del MVP.
 
 ### Horario de atención público
 
@@ -335,6 +352,14 @@ Toda respuesta de error tiene el cuerpo `{ "code": "...", "message": "..." }`. E
 | `INVALID_SCHEDULE_EXCEPTION` | 400 | La excepción de calendario tiene una fecha pasada, un día cerrado con horario, o un día abierto sin las tres horas o con el fin antes del inicio |
 | `SCHEDULE_EXCEPTION_DATE_TAKEN` | 409 | Ya hay una excepción de calendario cargada para esa fecha, también si se guardan dos con la misma fecha a la vez |
 | `SCHEDULE_EXCEPTION_NOT_FOUND` | 404 | La excepción de calendario pedida no existe o es de otra empresa |
+| `APPOINTMENT_NOT_FOUND` | 404 | El turno no existe, o es de otro cliente o de otra empresa |
+| `APPOINTMENT_NOT_PENDING` | 409 | El turno ya está cancelado o completado |
+| `CANCELLATION_DEADLINE_PASSED` | 400 | El cliente quiere cancelar después del plazo |
+| `RESCHEDULE_DEADLINE_PASSED` | 400 | El cliente quiere reprogramar después del plazo (el mismo de la cancelación) |
+| `RESCHEDULE_LIMIT_REACHED` | 409 | El turno ya se reprogramó la cantidad máxima de veces |
+| `INVALID_CLIENT_IDENTITY` | 400 | La carga manual trae las dos identidades del cliente, ninguna o solo una parte |
+| `CLIENT_NOT_FOUND` | 404 | En la carga manual, el `clientId` no es un cliente de la empresa |
+| `BAD_REQUEST` | 400 | Falta un parámetro obligatorio de la dirección, como `date` en los horarios disponibles |
 | `UNAUTHORIZED` | 401 | Falta el token o es inválido |
 | `FORBIDDEN` | 403 | El rol no alcanza para la ruta |
 | `VALIDATION_ERROR` | 400 | Body inválido, o un valor de la dirección con formato incorrecto (por ejemplo, un id que no es UUID) |
@@ -349,22 +374,20 @@ Los controllers declaran un parámetro `SessionUser session` (`userId`, `role`, 
 
 ## Estructura de paquetes
 
-> 💬 **Propuesta a confirmar entre ambos antes de escribir la primera clase.** Es la decisión más cara de revertir después.
-
 Organización **por feature**, con las capas adentro de cada una. Con dos personas trabajando en paralelo reduce bastante los conflictos de merge: cada uno toca su carpeta.
 
 ```
 src/main/java/com/<grupo>/turnos/
 ├── config/            # configuración de Spring, seguridad, CORS, beans
 ├── common/            # excepciones, respuestas de error, utilidades compartidas
-├── auth/              # login, JWT, activación de cuenta, recuperar contraseña (UserToken)
+├── auth/              # login, JWT, activación de cuenta (UserToken)
 ├── user/              # User: consulta y búsqueda de clientes de una empresa
 ├── settings/          # PlatformSettings: parámetros globales de la plataforma
 ├── company/           # Company: CRUD, alta transaccional, activar/desactivar
 ├── catalog/           # Service: catálogo de servicios de cada empresa
 ├── schedule/          # BusinessHours + ScheduleException: plantilla de atención
 ├── appointment/       # Appointment: disponibilidad, reserva, cancelación, reprogramación
-├── reporting/         # dashboards del superadmin y del admin de empresa
+├── reporting/         # dashboard del superadmin
 └── seed/              # datos de prueba, solo con app.seed.enabled=true
 ```
 
@@ -387,14 +410,14 @@ appointment/
 | :--- | :--- |
 | `user` | La búsqueda de clientes para vincular un turno manual (UC8) y el listado de Clientes del panel no son parte de `auth` (no tienen nada que ver con autenticarse) ni de `company`. `User` es la entidad más transversal del modelo y no tenía paquete propio. |
 | `settings` | Los cuatro parámetros globales (anticipación mínima, plazo de cancelación, máximo de reprogramaciones, anticipación máxima) los edita el superadmin y los consulta `appointment`. No pertenecen a ningún feature de negocio. |
-| `reporting` | Los dashboards del superadmin y del admin son queries de agregación que cruzan varias entidades. Meterlos en `company` o en `appointment` los convertiría en cajones de sastre. |
+| `reporting` | El dashboard del superadmin cuenta datos de toda la plataforma, cruzando empresas y turnos. Meterlo en `company` o en `appointment` mezclaría en esos paquetes cosas que no tienen que ver con ellos. El resumen del admin (turnos de hoy y próximos) quedó en `appointment`, porque solo lee turnos de su empresa. |
 | `schedule` | Pasa a contener también `ScheduleException` (feriados y horarios especiales). |
 
 ### ⚠️ Choque de nombres: `Service`
 
 La entidad de dominio se llama `Service` (ver [diccionario de datos](../docs/tecnologias/diccionario-datos.md)) y choca con el sufijo `Service` de la capa de negocio — `ServiceService` no es aceptable.
 
-**Propuesta:** el paquete se llama `catalog`, las clases de aplicación son `CatalogController` / `CatalogService`, y la entidad JPA mantiene el nombre `Service`.
+**Decisión:** el paquete se llama `catalog`, las clases de aplicación son `CatalogController` / `CatalogService`, y la entidad JPA mantiene el nombre `Service`.
 
 La anotación `@Service` de Spring también choca con la entidad. En los archivos de `catalog` que usen las dos, la anotación se escribe con el nombre completo (`@org.springframework.stereotype.Service`) y la entidad se usa normal.
 
@@ -503,15 +526,13 @@ El DDL de referencia está en [esquema-bd.md](../docs/tecnologias/esquema-bd.md)
 
 ## Convenciones de nombres
 
-- **Endpoints:** REST en inglés, sustantivos en plural — `GET /api/companies/{id}/services`. Versionado a definir.
+- **Endpoints:** REST en inglés, sustantivos en plural, bajo el prefijo del rol — `GET /api/company/services`. Las acciones van como `POST /{id}/accion` (`/cancel`, `/deactivate`). Versionado a definir.
 - **Clases:** `<Feature>Controller`, `<Feature>Service`, `<Feature>Repository`.
 - **DTOs:** `CreateAppointmentRequest`, `AppointmentResponse`.
 - **Tests:** `<ClaseTesteada>Test` para unitarios, `<ClaseTesteada>IT` para integración.
 - **Métodos de test:** nombre descriptivo del caso, en inglés.
 
 ## Testing
-
-> ⏳ *Herramientas a confirmar; la estrategia ya está definida.*
 
 **Unitarios** — el grueso de la suite. Services aislados con Mockito, sin levantar el contexto de Spring. Prioridad sobre la lógica crítica:
 
