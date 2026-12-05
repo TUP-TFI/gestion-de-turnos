@@ -4,21 +4,16 @@ import { ApiRequestError } from '../../api/client'
 import { getAvailability } from '../../api/publicCompany'
 import { BookingConfirmModal } from '../../components/BookingConfirmModal'
 import { CompanyBusinessHours } from '../../components/CompanyBusinessHours'
-import { CompanyLogo } from '../../components/CompanyLogo'
+import { CompanyBand } from '../../components/CompanyBand'
 import { CompanyNotFoundCard } from '../../components/CompanyNotFoundCard'
 import { ServiceSlotPicker } from '../../components/ServiceSlotPicker'
 import { useAuth } from '../../hooks/useAuth'
 import { useBookingFlow } from '../../hooks/useBookingFlow'
 import { useClientAppointments } from '../../hooks/useClientAppointments'
-import { useClientAuth } from '../../hooks/useClientAuth'
 import { usePublicBusinessHours } from '../../hooks/usePublicBusinessHours'
 import { usePublicCompany } from '../../hooks/usePublicCompany'
-import { COMPANY_CATEGORY_LABELS } from '../../lib/companyCategories'
 import { companyThemeStyle } from '../../lib/companyTheme'
 import {
-  COMPANY_BAND_BADGE_CLASSES,
-  COMPANY_BAND_BUTTON_CLASSES,
-  COMPANY_BAND_CLASSES,
   ERROR_CLASSES,
   FIELDSET_CLASSES,
   LINK_CLASSES,
@@ -71,7 +66,6 @@ export function PublicCompanyPage() {
   const location = useLocation()
   const queryClient = useQueryClient()
   const { session: panelSession } = useAuth()
-  const { session, logout } = useClientAuth(slug)
   const { company, services, notFound, error, isLoading } =
     usePublicCompany(slug)
   const booking = useBookingFlow(slug, services)
@@ -95,12 +89,6 @@ export function PublicCompanyPage() {
       navigate(-1)
     } else if (panelPath) {
       navigate(panelPath)
-    }
-  }
-
-  function handleLogout() {
-    if (window.confirm('¿Cerrar sesión?')) {
-      logout()
     }
   }
 
@@ -143,74 +131,12 @@ export function PublicCompanyPage() {
       className="min-h-screen bg-surface"
       style={companyThemeStyle(company.primaryColor)}
     >
-      <header className={COMPANY_BAND_CLASSES}>
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-          <div className="flex min-w-0 items-center gap-3">
-            {canGoBack && (
-              <button
-                type="button"
-                onClick={handleBack}
-                className={COMPANY_BAND_BUTTON_CLASSES}
-              >
-                Volver
-              </button>
-            )}
-            {company.logoUrl && (
-              <CompanyLogo key={company.logoUrl} url={company.logoUrl} />
-            )}
-            <div className="min-w-0">
-              {/* Sin text-ink: el color del texto sale de la banda, según el contraste con el de la empresa. */}
-              <h1 className="text-xl font-semibold break-words">
-                {company.name}
-              </h1>
-              <p className="text-[13px] font-medium">
-                {COMPANY_CATEGORY_LABELS[company.category]}
-              </p>
-            </div>
-          </div>
-
-          {/* En una empresa desactivada no se puede iniciar sesión, pero sí cerrar una que quedó abierta. */}
-          {session ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="hidden text-sm font-medium sm:inline">
-                {session.user.firstName} {session.user.lastName}
-              </span>
-              <Link
-                to={`/${slug}/my-appointments`}
-                className={COMPANY_BAND_BUTTON_CLASSES}
-                aria-label={
-                  pendingCount > 0
-                    ? `Mis turnos, ${pendingCount} ${pendingCount === 1 ? 'pendiente' : 'pendientes'}`
-                    : undefined
-                }
-              >
-                Mis turnos
-                {pendingCount > 0 && (
-                  <span aria-hidden="true" className={COMPANY_BAND_BADGE_CLASSES}>
-                    {pendingCount}
-                  </span>
-                )}
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className={COMPANY_BAND_BUTTON_CLASSES}
-              >
-                Cerrar sesión
-              </button>
-            </div>
-          ) : (
-            isActive && (
-              <Link
-                to={`/${slug}/login`}
-                className={COMPANY_BAND_BUTTON_CLASSES}
-              >
-                Iniciar sesión
-              </Link>
-            )
-          )}
-        </div>
-      </header>
+      <CompanyBand
+        company={company}
+        slug={slug}
+        pendingCount={pendingCount}
+        onBack={canGoBack ? handleBack : undefined}
+      />
 
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-8">
         {isActive ? (
@@ -232,50 +158,56 @@ export function PublicCompanyPage() {
               </div>
             )}
 
-            <CompanyBusinessHours
-              hours={businessHours.hours}
-              error={businessHours.error}
-              isLoading={businessHours.isLoading}
-            />
+            <div className="flex flex-wrap items-start gap-8">
+              <div className="min-w-0 flex-[999_1_560px] space-y-8">
+                {services.length === 0 ? (
+                  <p className={`${MUTED_TEXT_CLASSES} text-center`}>
+                    Todavía no hay servicios cargados
+                  </p>
+                ) : (
+                  <ServiceSlotPicker
+                    // Tras una reserva, el selector vuelve a empezar: sin servicio ni fecha elegidos.
+                    key={booking.bookingCount}
+                    services={services}
+                    timezone={company.timezone}
+                    queryKey={(serviceId, date) => [
+                      'availability',
+                      slug,
+                      serviceId,
+                      date,
+                    ]}
+                    fetchAvailability={(serviceId, date) =>
+                      getAvailability(slug, serviceId, date)
+                    }
+                    onSelect={booking.startBooking}
+                    onAvailabilityError={handleAvailabilityError}
+                  />
+                )}
 
-            {services.length === 0 ? (
-              <p className={`${MUTED_TEXT_CLASSES} text-center`}>
-                Todavía no hay servicios cargados
-              </p>
-            ) : (
-              <ServiceSlotPicker
-                // Tras una reserva, el selector vuelve a empezar: sin servicio ni fecha elegidos.
-                key={booking.bookingCount}
-                services={services}
-                timezone={company.timezone}
-                queryKey={(serviceId, date) => [
-                  'availability',
-                  slug,
-                  serviceId,
-                  date,
-                ]}
-                fetchAvailability={(serviceId, date) =>
-                  getAvailability(slug, serviceId, date)
-                }
-                onSelect={booking.startBooking}
-                onAvailabilityError={handleAvailabilityError}
-              />
-            )}
+                {/* En la columna del selector y no al pie: en mobile el horario va abajo y el aviso quedaría lejos del botón. */}
+                {booking.isBooked && (
+                  <p role="status" className={SUCCESS_CLASSES}>
+                    Tu turno quedó reservado.{' '}
+                    <Link to={`/${slug}/my-appointments`} className={LINK_CLASSES}>
+                      Ver mis turnos
+                    </Link>
+                  </p>
+                )}
 
-            {booking.isBooked && (
-              <p role="status" className={SUCCESS_CLASSES}>
-                Tu turno quedó reservado.{' '}
-                <Link to={`/${slug}/my-appointments`} className={LINK_CLASSES}>
-                  Ver mis turnos
-                </Link>
-              </p>
-            )}
-
-            {booking.rejection && (
-              <p role="status" className={NOTICE_CLASSES}>
-                {booking.rejection}
-              </p>
-            )}
+                {booking.rejection && (
+                  <p role="status" className={NOTICE_CLASSES}>
+                    {booking.rejection}
+                  </p>
+                )}
+              </div>
+              <div className="min-w-0 flex-[1_1_300px]">
+                <CompanyBusinessHours
+                  hours={businessHours.hours}
+                  error={businessHours.error}
+                  isLoading={businessHours.isLoading}
+                />
+              </div>
+            </div>
 
             {booking.selection && (
               <BookingConfirmModal

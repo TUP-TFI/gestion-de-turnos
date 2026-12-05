@@ -24,7 +24,7 @@ Guía visual del front: panel de sistema, panel de empresa y página pública de
 | `brand-dark` | `#2c5568` | Ítem activo de la navegación |
 | `brand-light` | `#74a4bc` | Anillo de foco |
 
-Semánticos (paleta de Tailwind, sin tokens propios): éxito `emerald`, advertencia `amber`, error `red`.
+Semánticos (paleta de Tailwind, sin tokens propios): éxito `emerald`, advertencia `amber`, error `red`, turno confirmado `blue`.
 
 **Qué evitar:** el acento `brand` nunca va en el botón principal; solo en el título del panel, la navegación activa, el foco y el ícono de la app (sección 14).
 
@@ -60,16 +60,25 @@ No usar peso mayor a 600.
 - **Tarjeta desplegable:** `<details>` con `COLLAPSIBLE_CARD_CLASSES`. Cerrada muestra una línea de resumen; si adentro hay un error, se abre sola al guardar. La usa el horario semanal, un día por tarjeta.
 - **Hover:** solo se oscurece el botón principal y se subraya el link. Sin otros efectos.
 - **Links de acción:** `ink` con subrayado al hover.
+- **Navegación del panel:** píldora de 8px de radio (`NAV_LINK_CLASSES`). La activa lleva fondo `brand-light` al 15 % con texto `brand-dark` y peso 600 (`NAV_LINK_ACTIVE_CLASSES`); las inactivas, `muted` y `brand` al pasar el mouse. Sin token nuevo.
 
 ## 6. Layout del panel
 
 - Header blanco con borde inferior `hairline`.
 - Ancho máximo `max-w-5xl` en el header y en el contenido.
-- Título del panel en `brand`; ítem activo de la navegación en `brand-dark` con subrayado; inactivos en `muted`.
+- Alto mínimo del header de 64px (`min-h-16`). Título del panel en `brand`.
+- Navegación en píldora (ver §5). En mobile hace `flex-wrap`: no hay menú hamburguesa.
+- Los paneles de empresa y de superadmin comparten `PanelLayout`.
+
+### Tarjetas de resumen
+
+El Inicio muestra tres tarjetas (`STAT_CARD_CLASSES`) en una grilla `sm:grid-cols-3`: etiqueta de 13px / 500 en `muted` (`STAT_LABEL_CLASSES`) y el dato de 28px / 600 en `ink` (`STAT_VALUE_CLASSES`). Solo usan datos que ya trae el summary.
 
 ## 7. Tablas
 
 Dentro de una card con borde (`overflow-x-auto` para mobile). Encabezado en `surface-card`, filas separadas por divisor `hairline`.
+
+Las listas con filtros o paginado usan una sola card (`CARD_CLASSES`): arriba la barra de filtros (`FILTER_BAR_CLASSES`), después el total en `muted`, la tabla y, al pie, el paginado (`CARD_FOOTER_CLASSES`). Las secciones con título usan `CARD_HEADER_CLASSES`. En la columna de fecha, la hora va en `ink` 600 y la fecha debajo, en `muted`.
 
 ## 8. Estados de pantalla
 
@@ -84,9 +93,10 @@ Píldora de 13px / 500.
 
 | Variante | Estados |
 | :--- | :--- |
-| `success` (verde) | Activo, confirmado |
+| `success` (verde) | Activo, completado |
 | `neutral` (gris) | Inactivo, cancelado |
-| `warning` (ámbar) | Pendiente |
+| `warning` (ámbar) | Pendiente de activación (admin) |
+| `info` (azul) | Confirmado (turno `PENDING`) |
 
 Sirve de guía para los estados de turnos.
 
@@ -98,7 +108,16 @@ Para acciones destructivas (desactivar empresa, cancelar turno). El botón destr
 
 El color de acción de la página pública `/{slug}` es el `primaryColor` de la empresa; si no tiene, el neutro (`ink`). El wrapper de la página lo aplica con `style`.
 
-El color de texto sobre ese fondo es blanco si su contraste llega a 4.5 (AA de WCAG); si no, el que tenga más contraste entre blanco y negro (`lib/companyTheme.ts`). Los botones sobre la banda son compactos (32px), con borde (40 %) y fondo (10 %, 20 % al pasar el mouse) translúcidos del color de texto de la banda, y el texto de ese mismo color (`COMPANY_BAND_BUTTON_CLASSES`). Como ese color ya contrasta con el de la empresa, el botón se distingue sobre colores oscuros y claros. Un contador dentro de uno de esos botones (turnos pendientes en "Mis turnos") invierte los colores: fondo del color del texto y texto del color de la empresa (`COMPANY_BAND_BADGE_CLASSES`). Sin pendientes, no se muestra. El acento solo va en el botón principal, los elementos elegidos, la acción de elegir de cada tarjeta de servicio y la banda del encabezado. La banda es angosta: logo, nombre y rubro a la izquierda, y las acciones a la derecha, que pasan abajo si no entran. La descripción va debajo de la banda.
+El color de texto sobre ese fondo es blanco si su contraste llega a 4.5 (AA de WCAG); si no, el que tenga más contraste entre blanco y negro (`lib/companyTheme.ts`). Los botones sobre la banda son compactos (32px), con borde (40 %) y fondo (10 %, 20 % al pasar el mouse) translúcidos del color de texto de la banda, y el texto de ese mismo color (`COMPANY_BAND_BUTTON_CLASSES`). Como ese color ya contrasta con el de la empresa, el botón se distingue sobre colores oscuros y claros. Un contador dentro de uno de esos botones (turnos pendientes en "Mis turnos") invierte los colores: fondo del color del texto y texto del color de la empresa (`COMPANY_BAND_BADGE_CLASSES`). Sin pendientes, no se muestra. El acento solo va en el botón principal, los elementos elegidos, la acción de elegir de cada tarjeta de servicio y la banda del encabezado. Debajo de la banda, el selector va a la izquierda y el horario de atención en una card a la derecha (en mobile, abajo). Cada paso del selector es una card con su número (`STEP_NUMBER_CLASSES`, círculo `ink` de 24px) delante del título: 1 "Elegí un servicio" y 2 "Elegí día y horario". La banda es angosta: logo, nombre y rubro a la izquierda, y las acciones a la derecha, que pasan abajo si no entran. La descripción va debajo de la banda.
+
+## 11b. Banda compartida y "Mis turnos"
+
+La banda de la empresa es el componente `CompanyBand`, que usan la página pública y "Mis turnos". Trae "Volver" (solo si la página le pasa `onBack`), logo, nombre y rubro, "Mis turnos" con el contador de pendientes, "Cerrar sesión" e "Iniciar sesión". Cada página decide a dónde vuelve: un link a la empresa desde "Mis turnos" armaría un bucle con el historial.
+
+"Mis turnos" pide todos los turnos de una vez y los separa en el front, sin filtro de estado:
+
+- **Próximos:** los pendientes, del más cercano al más lejano, una card por turno (`CARD_CLASSES`, en un `<ul>`). A la izquierda, el bloque de día y mes; al lado, "hora · duración", el servicio con su precio y el badge de estado. A la derecha, solo las acciones que se pueden usar: "Reprogramar" (`SECONDARY_BUTTON_CLASSES`) y "Cancelar" (`DANGER_OUTLINE_BUTTON_CLASSES`, 40px). Los motivos por los que no se puede (`blockedReasons`) van como aviso chico `muted` al pie de la card. Sin próximos: "No tenés turnos próximos" y un botón "Reservar un turno" (`COMPANY_BUTTON_CLASSES`).
+- **Historial:** completados y cancelados, del más nuevo al más viejo, en una card con una línea por turno (fecha y hora, servicio y badge), sin acciones. Sin turnos en el historial, la sección no se muestra.
 
 ## 12. Buscador de cliente y avisos con link
 

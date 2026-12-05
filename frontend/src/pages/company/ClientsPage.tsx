@@ -7,7 +7,9 @@ import { usePageInRange } from '../../hooks/usePageInRange'
 import { formatPageTotal } from '../../lib/pageRange'
 import { telHref } from '../../lib/phoneLink'
 import {
+  CARD_CLASSES,
   ERROR_CLASSES,
+  FILTER_BAR_CLASSES,
   INPUT_CLASSES,
   LABEL_CLASSES,
   LINK_CLASSES,
@@ -16,7 +18,6 @@ import {
   SECONDARY_BUTTON_CLASSES,
   TABLE_CELL_CLASSES,
   TABLE_HEAD_CLASSES,
-  TABLE_WRAPPER_CLASSES,
 } from '../../lib/formStyles'
 
 const SEARCH_DELAY_MS = 300
@@ -105,114 +106,121 @@ export function ClientsPage() {
         </p>
       </div>
 
-      <div className="space-y-1">
-        <label htmlFor="client-search" className={LABEL_CLASSES}>
-          Buscar por nombre, email o teléfono
-        </label>
-        <div className="flex flex-wrap gap-2">
-          <input
-            id="client-search"
-            type="text"
-            enterKeyHint="search"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            autoComplete="off"
-            className={`${INPUT_CLASSES} min-w-0 flex-1`}
-          />
-          {text && (
-            <button
-              type="button"
-              onClick={clearSearch}
-              className={SECONDARY_BUTTON_CLASSES}
-            >
-              Limpiar
-            </button>
-          )}
+      <div className={CARD_CLASSES}>
+        <div className={FILTER_BAR_CLASSES}>
+          <div className="min-w-0 flex-1 space-y-1">
+            <label htmlFor="client-search" className={LABEL_CLASSES}>
+              Buscar por nombre, email o teléfono
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <input
+                id="client-search"
+                type="text"
+                enterKeyHint="search"
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                autoComplete="off"
+                className={`${INPUT_CLASSES} min-w-0 flex-1`}
+              />
+              {text && (
+                <button
+                  type="button"
+                  onClick={clearSearch}
+                  className={SECONDARY_BUTTON_CLASSES}
+                >
+                  Limpiar
+                </button>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
 
-      {(isLoading || isOutOfRange) && (
-        <p className={MUTED_TEXT_CLASSES}>Cargando...</p>
-      )}
-
-      {error && (
-        <p role="alert" className={ERROR_CLASSES}>
-          {error}
-        </p>
-      )}
-
-      {clients && showResults && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className={MUTED_TEXT_CLASSES}>
-            {formatPageTotal(clients, 'cliente', 'clientes')}
+        {(isLoading || isOutOfRange) && (
+          <p className={`${MUTED_TEXT_CLASSES} px-4 py-4 sm:px-6`}>
+            Cargando...
           </p>
-          <p className={MUTED_TEXT_CLASSES} aria-live="polite">
-            {isSearching ? 'Buscando...' : isRefreshing ? 'Actualizando...' : ''}
+        )}
+
+        {error && (
+          <p role="alert" className={`${ERROR_CLASSES} m-4 sm:mx-6`}>
+            {error}
           </p>
-        </div>
-      )}
+        )}
 
-      {/* Sin un segundo "Limpiar": el del buscador ya está a la vista. */}
-      {!isLoading && !error && !isOutOfRange && rows.length === 0 && (
-        <p className={`${MUTED_TEXT_CLASSES} text-center`}>
-          {q
-            ? `No hay clientes que coincidan con "${q}"`
-            : 'Todavía no hay clientes registrados'}
-        </p>
-      )}
+        {clients && showResults && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
+            <p className={MUTED_TEXT_CLASSES}>
+              {formatPageTotal(clients, 'cliente', 'clientes')}
+            </p>
+            <p className={MUTED_TEXT_CLASSES} aria-live="polite">
+              {isSearching
+                ? 'Buscando...'
+                : isRefreshing
+                  ? 'Actualizando...'
+                  : ''}
+            </p>
+          </div>
+        )}
 
-      {rows.length > 0 && !isOutOfRange && (
-        <div
-          aria-busy={isStale}
-          className={`${TABLE_WRAPPER_CLASSES} transition-opacity ${isStale ? 'opacity-60' : ''}`}
-        >
-          <table className="w-full text-left text-sm text-body">
-            <thead className={TABLE_HEAD_CLASSES}>
-              <tr>
-                <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
-                  Nombre
-                </th>
-                <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
-                  Email
-                </th>
-                <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
-                  Teléfono
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline">
-              {rows.map((client) => (
-                <tr key={client.id}>
-                  <td className={`${TABLE_CELL_CLASSES} font-medium text-ink`}>
-                    {client.lastName}, {client.firstName}
-                  </td>
-                  <td className={TABLE_CELL_CLASSES}>
-                    <a href={`mailto:${client.email}`} className={LINK_CLASSES}>
-                      {client.email}
-                    </a>
-                  </td>
-                  <td className={`${TABLE_CELL_CLASSES} whitespace-nowrap`}>
-                    <a
-                      href={telHref(client.phone)}
-                      className={LINK_CLASSES}
-                    >
-                      {client.phone}
-                    </a>
-                  </td>
+        {/* Sin un segundo "Limpiar": el del buscador ya está a la vista. */}
+        {!isLoading && !error && !isOutOfRange && rows.length === 0 && (
+          <p className={`${MUTED_TEXT_CLASSES} px-4 py-6 text-center`}>
+            {q
+              ? `No hay clientes que coincidan con "${q}"`
+              : 'Todavía no hay clientes registrados'}
+          </p>
+        )}
+
+        {rows.length > 0 && !isOutOfRange && (
+          <div
+            aria-busy={isStale}
+            className={`overflow-x-auto transition-opacity ${isStale ? 'opacity-60' : ''}`}
+          >
+            <table className="w-full text-left text-sm text-body">
+              <thead className={TABLE_HEAD_CLASSES}>
+                <tr>
+                  <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
+                    Nombre
+                  </th>
+                  <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
+                    Email
+                  </th>
+                  <th scope="col" className={`${TABLE_CELL_CLASSES} font-semibold`}>
+                    Teléfono
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody className="divide-y divide-hairline">
+                {rows.map((client) => (
+                  <tr key={client.id}>
+                    <td className={`${TABLE_CELL_CLASSES} font-medium text-ink`}>
+                      {client.lastName}, {client.firstName}
+                    </td>
+                    <td className={TABLE_CELL_CLASSES}>
+                      <a href={`mailto:${client.email}`} className={LINK_CLASSES}>
+                        {client.email}
+                      </a>
+                    </td>
+                    <td className={`${TABLE_CELL_CLASSES} whitespace-nowrap`}>
+                      <a href={telHref(client.phone)} className={LINK_CLASSES}>
+                        {client.phone}
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-      {clients && !isOutOfRange && (
-        <Pagination
-          page={clients.page}
-          totalPages={clients.totalPages}
-          onChange={changePage}
-        />
-      )}
+        {clients && !isOutOfRange && (
+          <Pagination
+            page={clients.page}
+            totalPages={clients.totalPages}
+            onChange={changePage}
+          />
+        )}
+      </div>
     </section>
   )
 }

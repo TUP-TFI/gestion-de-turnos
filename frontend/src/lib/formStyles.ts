@@ -31,6 +31,11 @@ export const SECONDARY_BUTTON_CLASSES =
 export const DANGER_BUTTON_CLASSES =
   'inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-light focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-hairline disabled:text-muted'
 
+// Acción destructiva de 40px fuera de un modal, junto a un botón secundario (cancelar un turno en "Mis turnos"): borde y
+// texto rojos, sin relleno, para que no pese más que la acción principal.
+export const DANGER_OUTLINE_BUTTON_CLASSES =
+  'inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-red-200 bg-white px-4 text-sm font-semibold text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-light disabled:cursor-not-allowed disabled:border-hairline disabled:bg-hairline disabled:text-muted'
+
 // Acciones de una fila de tabla: botón secundario compacto (32px). La variante de peligro es para
 // las acciones destructivas, como desactivar una empresa.
 export const ROW_BUTTON_CLASSES =
@@ -47,6 +52,40 @@ export const FIELDSET_CLASSES =
 export const COLLAPSIBLE_CARD_CLASSES =
   'rounded-xl border border-hairline bg-white p-4 shadow-sm sm:p-6'
 
+// Contenedor de tabla o sección: borde y esquinas de card, sin padding, para que la barra de filtros, la tabla y el
+// paginado lleguen hasta el borde. Quien lo usa pone el padding donde haga falta.
+export const CARD_CLASSES = 'overflow-hidden rounded-xl border border-hairline bg-white'
+
+// Encabezado de una card: título a la izquierda, acción a la derecha, separados del cuerpo por un divisor.
+export const CARD_HEADER_CLASSES =
+  'flex items-center justify-between gap-3 border-b border-hairline px-4 py-4 sm:px-6'
+
+// Barra de filtros arriba de una tabla, dentro de la misma card.
+export const FILTER_BAR_CLASSES =
+  'flex flex-wrap items-end gap-4 border-b border-hairline px-4 py-4 sm:px-6'
+
+// Pie de una card, con el paginado.
+export const CARD_FOOTER_CLASSES = 'border-t border-hairline px-4 py-3 sm:px-6'
+
+// Tarjetas de resumen del Inicio: etiqueta chica arriba y el dato grande abajo.
+export const STAT_CARD_CLASSES =
+  'rounded-xl border border-hairline bg-white p-4 sm:p-6'
+
+export const STAT_LABEL_CLASSES = 'text-[13px] font-medium text-muted'
+
+export const STAT_VALUE_CLASSES = 'mt-1 text-[28px] font-semibold text-ink'
+
+// Navegación del panel en píldora. El tinte de la activa sale de `brand-light` con opacidad: no hay token nuevo.
+export const NAV_LINK_CLASSES =
+  'rounded-lg px-3 py-1.5 text-sm font-medium text-muted hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-light'
+
+export const NAV_LINK_ACTIVE_CLASSES =
+  'rounded-lg bg-brand-light/15 px-3 py-1.5 text-sm font-semibold text-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-light'
+
+// Número del paso (1 y 2) delante del título de cada sección de la página pública.
+export const STEP_NUMBER_CLASSES =
+  'inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-[13px] font-semibold text-white'
+
 export const TABLE_WRAPPER_CLASSES =
   'overflow-x-auto rounded-xl border border-hairline bg-white'
 
@@ -62,6 +101,7 @@ export const BADGE_VARIANT_CLASSES = {
   success: 'bg-emerald-50 text-emerald-700',
   neutral: 'bg-surface-card text-muted',
   warning: 'bg-amber-50 text-amber-700',
+  info: 'bg-blue-50 text-blue-700',
 }
 
 export const LINK_CLASSES = 'font-medium text-ink hover:underline'

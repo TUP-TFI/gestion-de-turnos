@@ -1,4 +1,8 @@
-import { MUTED_TEXT_CLASSES, SECONDARY_BUTTON_CLASSES } from '../lib/formStyles'
+import {
+  CARD_FOOTER_CLASSES,
+  MUTED_TEXT_CLASSES,
+  SECONDARY_BUTTON_CLASSES,
+} from '../lib/formStyles'
 
 interface PaginationProps {
   // Página actual, empezando en 0.
@@ -7,7 +11,7 @@ interface PaginationProps {
   onChange: (page: number) => void
 }
 
-// Anterior, Siguiente y "Página N de M". Con una sola página no se muestra.
+// Anterior, Siguiente y "Página N de M". Va al pie de la card de la tabla. Con una sola página no se muestra.
 export function Pagination({ page, totalPages, onChange }: PaginationProps) {
   if (totalPages <= 1) {
     return null
@@ -16,7 +20,7 @@ export function Pagination({ page, totalPages, onChange }: PaginationProps) {
   return (
     <nav
       aria-label="Paginado"
-      className="flex flex-wrap items-center justify-between gap-3"
+      className={`${CARD_FOOTER_CLASSES} flex flex-wrap items-center justify-between gap-3`}
     >
       <button
         type="button"
