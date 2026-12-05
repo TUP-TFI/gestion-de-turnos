@@ -766,11 +766,11 @@ Criterios de aceptación:
 - Disponible hasta el plazo configurado antes del turno (valor ajustable en `PlatformSettings`).
 - El turno pasa a estado `CANCELLED` y se muestra en gris en "Mis turnos".
 - Un turno cancelado no puede reactivarse desde "Mis turnos".
-- Fuera del plazo, la acción de cancelar queda deshabilitada.
+- Fuera del plazo, la acción de cancelar no aparece y se muestra el motivo.
 
 Tareas técnicas:
 - Backend (Brune): endpoint de cancelación validando el plazo contra `PlatformSettings.cancellationDeadlineHours` (inicialmente 3 horas, pero **el valor no se hardcodea**), cambio de estado.
-- Frontend (Nico): botón de cancelar en "Mis turnos", habilitado/deshabilitado según el plazo.
+- Frontend (Nico): botón de cancelar en "Mis turnos", que aparece solo dentro del plazo.
 
 Dependencias: Paso 7 (turno reservado existente).
 
@@ -781,7 +781,7 @@ Criterios de aceptación:
 - Disponible hasta 3 horas antes del turno original (mismo plazo que cancelar).
 - Se actualiza el mismo registro de turno (no se crea uno nuevo), guardando la fecha anterior (`previousStartDateTime`) e incrementando `rescheduleCount`. **El turno sigue en estado `PENDING`** — reprogramar no es un estado, es un evento contabilizado (ver nota de diseño en `diccionario-datos.md`).
 - El nuevo horario elegido pasa por el mismo cálculo de disponibilidad y las mismas validaciones que una reserva nueva (anticipación mínima, no superposición).
-- El tope de reprogramaciones sale de `PlatformSettings.maxRescheduleCount` (inicialmente 2), no de una constante en el código. Alcanzado el tope, el endpoint rechaza y el botón queda deshabilitado.
+- El tope de reprogramaciones sale de `PlatformSettings.maxRescheduleCount` (inicialmente 2), no de una constante en el código. Alcanzado el tope, el endpoint rechaza y el botón de reprogramar no aparece.
 
 Tareas técnicas:
 - Backend (Brune): endpoint de reprogramación (valida plazo, valida disponibilidad del nuevo horario, actualiza el registro y suma `rescheduleCount`).
@@ -793,13 +793,13 @@ Dependencias: US-08.1 (mismo plazo), US-05.5 (cálculo de disponibilidad), US-07
 Como cliente, quiero ver en "Mis turnos" si puedo cancelar o reprogramar cada turno, para saber qué opciones tengo sin tener que intentarlo.
 
 Criterios de aceptación:
-- Cada turno muestra sus botones de cancelar/reprogramar habilitados o deshabilitados según lo que informa el back, por plazo y tope de reprogramaciones.
+- Cada turno muestra solo los botones de cancelar/reprogramar que se pueden usar, según lo que informa el back, por plazo y tope de reprogramaciones. Si no se puede, se muestra el motivo.
 - Los turnos `CANCELLED` o `COMPLETED` no muestran acciones sobre ese registro.
 - Un turno reprogramado se distingue visualmente por `rescheduleCount > 0`, según el modelo de `diccionario-datos.md`.
 
 Tareas técnicas:
 - Backend (Brune): sumar `canCancel`, `canReschedule` y `rescheduleBlockedReason` a `ClientAppointment`, calculados con `PlatformSettings`.
-- Frontend (Nico): lógica de habilitado/deshabilitado en el listado, basada en `canCancel`, `canReschedule` y `rescheduleBlockedReason`, que calcula el back (D1 en `contratos-api.md`), y badge de "reprogramado" según `rescheduleCount`.
+- Frontend (Nico): lógica de qué botones mostrar en el listado, basada en `canCancel`, `canReschedule` y `rescheduleBlockedReason`, que calcula el back (D1 en `contratos-api.md`), y badge de "reprogramado" según `rescheduleCount`.
 
 Dependencias: US-08.1, US-08.2.
 

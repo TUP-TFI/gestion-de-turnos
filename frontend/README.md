@@ -9,8 +9,8 @@ Interfaz del sistema de gestión de turnos. React + TypeScript + Vite.
 Requisitos: **Node 24** (fijado en `engines` del `package.json`) y **npm**. Los estilos usan **Tailwind**; el sistema de diseño está en [`DESIGN.md`](DESIGN.md) y las clases compartidas en `src/lib/formStyles.ts`.
 
 ```bash
-# 1. Instalar dependencias
-npm install
+# 1. Instalar las dependencias exactas del package-lock.json
+npm ci
 
 # 2. Crear el .env a partir de la plantilla (en PowerShell: Copy-Item .env.example .env)
 cp .env.example .env
@@ -65,8 +65,6 @@ Los dos primeros comparten el login del panel de sistema; la página pública ti
 
 ## Estructura de carpetas
 
-Las carpetas que todavía están vacías tienen un `.gitkeep` para que Git las conserve; se borra al agregar el primer archivo.
-
 ```
 src/
 ├── api/           # ÚNICA capa que habla con el backend
@@ -76,7 +74,7 @@ src/
 │   └── public/
 ├── components/    # componentes reutilizables entre áreas
 ├── hooks/         # lógica reutilizable (incluye el consumo de api/)
-├── context/       # sesión, empresa activa
+├── context/       # sesión del panel y sesión del cliente
 ├── types/         # tipos del dominio, alineados al diccionario de datos
 ├── lib/           # utilidades (fechas, formato, validaciones)
 └── styles/
@@ -98,7 +96,7 @@ Component  ──►  Hook  ──►  api/  ──►  Backend
 
 > Ejemplo de la cadena: `pages/LoginPage.tsx` → `hooks/useLogin.ts` → `api/auth.ts`.
 
-Toda función de `api/` hace sus pedidos con `request` de [`api/client.ts`](src/api/client.ts), nunca con `fetch` directo. Ese archivo es el único punto que arma la URL con `VITE_API_URL`, agrega el header `Authorization: Bearer <token>` de la sesión y convierte las respuestas de error (`{ code, message }`) en un `ApiRequestError`. Los endpoints sin sesión (login, activación) pasan `auth: false`. Si un pedido con sesión vuelve con 401 (token vencido o inválido), `request` borra la sesión y vuelve a `/login`.
+Toda función de `api/` hace sus pedidos con `request` de [`api/client.ts`](src/api/client.ts), nunca con `fetch` directo. Ese archivo es el único punto que arma la URL con `VITE_API_URL`, agrega el header `Authorization: Bearer <token>` de la sesión y convierte las respuestas de error (`{ code, message }`) en un `ApiRequestError`. Los endpoints sin sesión (login, activación) pasan `auth: false`, y los del cliente, `auth: 'client'`. Si un pedido con sesión vuelve con 401 (token vencido o inválido), `request` borra la sesión y vuelve al login: `/login` en el panel y `/{slug}/login` en la página pública. Si vuelve con `COMPANY_INACTIVE` (la empresa se desactivó con la sesión abierta), también la cierra.
 
 Reglas duras:
 
@@ -109,9 +107,9 @@ Reglas duras:
 
 ## Convenciones de nombres
 
-- **Componentes:** `PascalCase`, un componente por archivo — `AppointmentCard.tsx`.
-- **Hooks:** prefijo `use` — `useAvailability.ts`.
-- **Funciones de `api/`:** verbo + recurso — `getCompanyServices()`, `createAppointment()`.
+- **Componentes:** `PascalCase`, un componente por archivo — `CompanyBand.tsx`.
+- **Hooks:** prefijo `use` — `useBusinessHours.ts`.
+- **Funciones de `api/`:** verbo + recurso — `listServices()`, `createAppointment()`.
 - **Tipos:** `PascalCase` en inglés, alineados al diccionario de datos — `Appointment`, `AppointmentStatus`.
 - **Tests:** `<archivo>.test.tsx` junto al archivo que testean.
 
@@ -122,12 +120,12 @@ Reglas duras:
 - Selector de horarios disponibles.
 - Formularios de reserva y sus validaciones.
 - Conversión y formato de fechas.
-- Habilitado/deshabilitado de cancelar y reprogramar según el plazo.
+- Qué acciones se muestran en "Mis turnos" según el plazo.
 
 **E2E** — recorridos completos sobre la aplicación real, con **Playwright**. Los dos flujos que sí o sí conviene cubrir:
 
 1. Cliente reserva un turno desde la página pública de una empresa (T-12.1): `e2e/booking.spec.ts`.
-2. Admin cancela un turno desde su turnero (T-12.2).
+2. Admin cancela un turno desde su turnero (T-12.2): todavía sin hacer.
 
 Los E2E corren **solo en local**, contra el back y la base de la compu: en el CI harían falta la base, el back y el front levantados. Nunca apuntan a producción. Para correrlos:
 
@@ -144,4 +142,4 @@ Los unitarios se suman al workflow de [CI](#ci) cuando se instale Vitest.
 - Librería de componentes, si hiciera falta alguna además de Tailwind.
 - Prettier, para sumar al workflow de CI. ESLint ya está configurado (`npm run lint`).
 
-Tres puntos que estaban acá ya dejaron de ser decisiones abiertas y pasaron a ser trabajo planificado en [`docs/alcance-mvp.md`](../docs/alcance-mvp.md): las rutas protegidas por rol (US-03.3), la personalización por empresa (US-05.7 la carga, US-06.1 la aplica) y el autocomplete de clientes del turnero manual (US-09.4, US-09.7).
+Tres puntos que estaban acá ya están implementados (ver [`docs/alcance-mvp.md`](../docs/alcance-mvp.md)): las rutas protegidas por rol (US-03.3), la personalización por empresa (US-05.7 la carga, US-06.1 la aplica) y el buscador de clientes de la carga manual (US-09.4, US-09.7).

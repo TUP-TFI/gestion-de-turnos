@@ -69,7 +69,7 @@ Representa a todos los actores del sistema (`SUPERADMIN`, `COMPANY_ADMIN` y `CLI
 
 ## 🔑 Entidad: `UserToken`
 
-Tokens de un solo uso para activación de cuenta y recuperación de contraseña (ver [detalle de flujos 7.1](../negocio/detalles-flujos.md)).
+Tokens de un solo uso para activación de cuenta y recuperación de contraseña (ver [detalle de flujos 7.1](../negocio/detalles-flujos.md)). En el MVP solo se usa `ACTIVATION`: la recuperación de contraseña quedó fuera, y `PASSWORD_RESET` queda en la base para cuando se haga.
 
 | Atributo | Tipo de Dato | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
@@ -275,9 +275,7 @@ Registro de cada notificación emitida por el sistema.
 | `errorMessage` | `String` | Nullable | Detalle del error del proveedor, si falló. |
 | `createdAt` | `Instant` | Not Null | Momento en que se encoló la notificación. |
 
-> 💡 **Por qué persistir las notificaciones:** el canal es una API externa (WhatsApp Business). Sin registro, un timeout deja al sistema sin saber si el mensaje salió, sin posibilidad de reintentar y sin forma de evitar un envío duplicado. El caso más sensible es la [regla 7](../negocio/reglas-negocio.md): al desactivar una empresa se cancelan N turnos y se notifica a N clientes; si ese proceso se corta a la mitad, al reintentarlo los primeros recibirían el aviso dos veces.
->
-> Para la defensa del trabajo, además, es lo que permite **demostrar** que el flujo de notificaciones funciona en lugar de afirmarlo.
+> 💡 **Por qué se había diseñado así:** el canal previsto era una API externa (WhatsApp Business). Sin registro, un timeout dejaba al sistema sin saber si el mensaje había salido, sin poder reintentar y sin forma de evitar un envío duplicado. Con Click to Chat el sistema no envía nada: una persona toca enviar en su propio WhatsApp, así que no hay nada que registrar ni reintentar.
 
 > 📌 `recipientPhone` se copia en vez de leerse por FK para que el registro histórico refleje a dónde se envió realmente, aunque el usuario cambie su teléfono después.
 
@@ -432,4 +430,4 @@ La versión previa del modelo incluía `RESCHEDULED` dentro de `status`. Se quit
 1. Un turno reprogramado que ya pasó se convertía en `COMPLETED` y **perdía el dato** de que había sido reprogramado, dejando `previousStartDateTime` sin contexto.
 2. Con un tope de dos reprogramaciones ([regla 18](../negocio/reglas-negocio.md)), el estado no alcanzaba para saber cuántas se llevaban usadas.
 
-Con `rescheduleCount`, un turno reprogramado sigue siendo `PENDING` — que es lo que realmente es — y el filtro de "Mis turnos" sigue funcionando (`rescheduleCount > 0`), con la ventaja de que el dato sobrevive a la transición a `COMPLETED`.
+Con `rescheduleCount`, un turno reprogramado sigue siendo `PENDING` — que es lo que realmente es — y el filtro de reprogramados de la agenda del admin sigue funcionando (`rescheduleCount > 0`), con la ventaja de que el dato sobrevive a la transición a `COMPLETED`.

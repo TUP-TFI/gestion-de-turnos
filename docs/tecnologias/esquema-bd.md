@@ -29,7 +29,7 @@ CREATE TABLE platform_settings (
   min_booking_notice_minutes    integer      NOT NULL DEFAULT 30,
   cancellation_deadline_hours   integer      NOT NULL DEFAULT 3,
   max_reschedule_count          integer      NOT NULL DEFAULT 2,
-  max_booking_advance_days      integer      NOT NULL DEFAULT 90, -- ⚠️ valor a confirmar
+  max_booking_advance_days      integer      NOT NULL DEFAULT 90,
   updated_at                    timestamptz  NOT NULL DEFAULT now(),
 
   CONSTRAINT chk_settings_singleton    CHECK (id = 1),
@@ -310,7 +310,7 @@ CREATE INDEX idx_appointment_pending_start
 
 > 📌 **`end_date_time` es una columna común, no generada.** La expresión `timestamptz + interval` es `STABLE` en PostgreSQL (depende de la zona horaria de sesión), y las columnas generadas exigen expresiones `IMMUTABLE`. La escribe la capa de servicio en el alta y en cada reprogramación: `start.plus(Duration.ofMinutes(durationMinutesSnapshot))`.
 
-> 📌 **La constraint de exclusión no reemplaza al lock pesimista**, lo respalda. El lock produce un mensaje de negocio claro ("ese horario ya fue tomado"); la constraint garantiza que ningún camino del código —un job, una migración, un `INSERT` manual— pueda romper la invariante. Hibernate no la conoce, así que su violación llega como `ConstraintViolationException` y se mapea a **HTTP 409** en el `@RestControllerAdvice`.
+> 📌 **La constraint de exclusión no reemplaza al lock pesimista**, lo respalda. El lock produce un mensaje de negocio claro ("ese horario ya fue tomado"); la constraint garantiza que ningún camino del código —un job, una migración, un `INSERT` manual— pueda romper la invariante. Hibernate no la conoce, así que su violación llega como `DataIntegrityViolationException` (Spring envuelve el error de la base), y `GlobalExceptionHandler` la responde como **409 `SLOT_UNAVAILABLE`**.
 
 ### 2.9 `notification`
 
@@ -371,7 +371,7 @@ Secuencia dentro de una única `@Transactional`:
 6. COMMIT                             -- recién acá se libera el lock
 ```
 
-La notificación se emite **después del commit** (`@TransactionalEventListener(AFTER_COMMIT)`): una llamada HTTP a la API de WhatsApp dentro de la transacción mantendría el lock tomado durante toda la latencia de red, serializando el negocio entero contra un servicio externo.
+Dentro de la transacción no hay ninguna llamada a un servicio externo: los avisos son por Click to Chat, y el link de WhatsApp lo arma el front después de la respuesta. Así el lock dura solo lo que tardan las validaciones y el `INSERT`.
 
 ---
 
@@ -415,7 +415,7 @@ Table platform_settings {
   min_booking_notice_minutes  integer     [not null, default: 30]
   cancellation_deadline_hours integer     [not null, default: 3]
   max_reschedule_count        integer     [not null, default: 2]
-  max_booking_advance_days   integer     [not null, note: 'Valor a confirmar']
+  max_booking_advance_days   integer     [not null, default: 90]
   updated_at                  timestamptz [not null]
   Note: 'Parámetros de negocio globales, editables por el SUPERADMIN.'
 }

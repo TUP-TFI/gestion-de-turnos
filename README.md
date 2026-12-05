@@ -57,7 +57,7 @@ Java + Spring Boot (backend), React + TypeScript (frontend), PostgreSQL. Detalle
 - **Aplicación:** https://gestion-de-turnos-eight.vercel.app (frontend en Vercel). La página pública de una empresa es `/{slug}`, y el panel de superadmin y de admins entra por `/login`.
 - **API:** https://gestion-de-turnos-api.onrender.com (backend en Render, base en Neon). `GET /ping` responde `{"status":"ok"}`.
 
-El backend está en el plan gratuito de Render: se duerme después de un rato sin uso, y el primer pedido puede tardar hasta un minuto en responder. No es una caída.
+El backend está en el plan gratuito de Render: se duerme después de 15 minutos sin uso, y el primer pedido puede tardar unos 2 minutos en responder. No es una caída.
 
 ## 6. Cómo correrlo en local
 
@@ -69,11 +69,13 @@ Requisitos: Docker Desktop, JDK 21 y Node 24. El paso a paso completo, con las v
 
 El seed carga la empresa `barberia-central` (en `http://localhost:5173/barberia-central`) con sus servicios y horario, y los usuarios `superadmin@example.com`, `admin@example.com`, `cliente1@example.com` y `cliente2@example.com`. La contraseña de desarrollo está en `backend/src/main/resources/application-dev.yml` (`app.seed.password`).
 
+Para la demo, sumando `APP_SEED_DEMO_DATA=true` al arrancar el backend se cargan además turnos en todos los estados y una segunda empresa, Estética Lumina (`/estetica-lumina`). El detalle está en el [README del backend](backend/README.md#datos-de-demo-para-la-presentación).
+
 **Pruebas:** `./mvnw verify` en `backend/` corre los tests unitarios y de integración contra un PostgreSQL de Testcontainers. `npm run test:e2e` en `frontend/` corre el recorrido de la reserva con Playwright contra el back local. El CI de cada pull request corre los del backend, y el lint y el build del frontend.
 
 ## 7. Estado del proyecto
 
-**MVP implementado.** Están todas las historias de `docs/alcance-mvp.md` hasta el Paso 11 (empresas y superadmin, servicios y horarios, página pública, reserva, cancelación y reprogramación, turnero del admin con carga manual, avisos por WhatsApp y jobs automáticos) y los tests del Paso 12. Falta la etapa final: datos de demo, informe y video.
+**MVP implementado.** Están todas las historias del [alcance del MVP](docs/alcance-mvp.md): empresas y superadmin, servicios y horarios, página pública, reserva, cancelación y reprogramación, turnero del admin con carga manual, avisos por WhatsApp y jobs automáticos. También los tests (unitarios, de integración y de punta a punta) y los datos de demo. Falta la entrega final: informe y video.
 
 **Limitaciones conocidas:** el sistema no envía avisos solo (los manda una persona con Click to Chat), no hay recuperación de contraseña, y un turno tiene un solo servicio. Los recortes y su motivo están en el [alcance del MVP](docs/alcance-mvp.md).
 

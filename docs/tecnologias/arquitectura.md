@@ -62,7 +62,7 @@ Dos barreras, no una:
    → Actúa aunque el código falle: un job, una migración, un INSERT manual.
 ```
 
-Se bloquea la fila de `company` porque el turno a crear todavía no existe y no hay fila propia que bloquear. La violación de la constraint llega a la aplicación como `ConstraintViolationException` y se mapea a **HTTP 409** en el manejador centralizado de errores.
+Se bloquea la fila de `company` porque el turno a crear todavía no existe y no hay fila propia que bloquear. La violación de la constraint llega a la aplicación como `DataIntegrityViolationException` (Spring envuelve el error de la base), y el manejador centralizado (`GlobalExceptionHandler`) la responde como **409 `SLOT_UNAVAILABLE`**.
 
 ### 🎨 Frontend & Interfaz de Usuario
 * **Librería/Framework:** React
@@ -96,7 +96,7 @@ Detalle completo en [esquema-bd.md §4](esquema-bd.md#4-aislamiento-multi-tenant
 #### Manejo de secretos
 
 * Contraseñas: hash (nunca en texto plano).
-* Tokens de activación y recuperación: se persiste **el hash**, no el valor en claro. El valor en claro existe una sola vez, al armar el link.
+* Tokens de activación: se persiste **el hash**, no el valor en claro. El valor en claro existe una sola vez, al armar el link.
 
 ### 🔔 Avisos por WhatsApp
 
@@ -117,10 +117,10 @@ El sistema no envía mensajes ni sabe si salieron: no hay estados, reintentos ni
 
 ### ⏰ Trabajos programados
 
-| Job | Qué hace | Frecuencia orientativa |
+| Job | Qué hace | Frecuencia |
 | :--- | :--- | :--- |
-| Cierre de turnos | Pasa a `COMPLETED` los turnos `PENDING` cuyo `endDateTime` ya pasó | cada 15 min |
-| Purga de tokens | Elimina los `user_token` vencidos y ya usados | diaria |
+| Cierre de turnos | Pasa a `COMPLETED` los turnos `PENDING` cuyo `endDateTime` ya pasó | cada 5 min |
+| Purga de tokens | Elimina los `user_token` vencidos y ya usados | diaria, a las 04:00 UTC |
 
 ### 🚀 Infraestructura & Integración Continua (DevOps)
 
@@ -128,4 +128,4 @@ El sistema no envía mensajes ni sabe si salieron: no hay estados, reintentos ni
 * **Hosting Frontend:** Vercel
 * **Hosting Backend:** Render
 
-> ⚠️ **Zona horaria del contenedor:** Render corre en UTC. El sistema no depende de eso — toda conversión entre horas de pared y instantes usa `company.timezone` — pero conviene fijar explícitamente `TZ=UTC` y `-Duser.timezone=UTC` para que ningún `LocalDate.now()` accidental introduzca la zona del servidor en un cálculo.
+> ⚠️ **Zona horaria del proceso:** toda conversión entre horas de pared y instantes usa `company.timezone`, no la del servidor. Igual, el backend fija UTC al arrancar (`TurnosApplication`), y el contenedor de Render también corre con `TZ=UTC` y `-Duser.timezone=UTC`. Así ningún `LocalDate.now()` accidental mete la zona de la máquina en un cálculo, y Hibernate guarda las horas igual en Render y en una compu en -03.
