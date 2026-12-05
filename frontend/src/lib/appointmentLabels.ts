@@ -5,14 +5,16 @@ import type {
   CancelledBy,
 } from '../types/Appointment'
 
+// PENDING es un turno que todavía no pasó: ya está confirmado desde que se guarda (regla 28). "Pendiente" se leía
+// como "falta confirmar", sobre todo después de mandar el aviso de confirmación por WhatsApp.
 export const STATUS_LABELS: Record<AppointmentStatus, string> = {
-  PENDING: 'Pendiente',
+  PENDING: 'Confirmado',
   COMPLETED: 'Completado',
   CANCELLED: 'Cancelado',
 }
 
 export const STATUS_CLASSES: Record<AppointmentStatus, string> = {
-  PENDING: BADGE_VARIANT_CLASSES.warning,
+  PENDING: BADGE_VARIANT_CLASSES.info,
   COMPLETED: BADGE_VARIANT_CLASSES.success,
   CANCELLED: BADGE_VARIANT_CLASSES.neutral,
 }

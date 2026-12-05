@@ -1,8 +1,10 @@
 import { DAY_OF_WEEK_LABELS, DAYS_OF_WEEK } from '../lib/daysOfWeek'
 import {
+  CARD_CLASSES,
+  CARD_HEADER_CLASSES,
+  CARD_TITLE_CLASSES,
   ERROR_CLASSES,
   MUTED_TEXT_CLASSES,
-  PAGE_TITLE_CLASSES,
 } from '../lib/formStyles'
 import { FULL_DAY_LABEL, isFullDay } from '../lib/fullDay'
 import type { PublicBusinessHours } from '../types/PublicCompany'
@@ -29,17 +31,21 @@ export function CompanyBusinessHours({
   }
 
   return (
-    <section className="space-y-4">
-      <h2 className={PAGE_TITLE_CLASSES}>Horario de atención</h2>
+    <section className={CARD_CLASSES}>
+      <div className={CARD_HEADER_CLASSES}>
+        <h2 className={CARD_TITLE_CLASSES}>Horario de atención</h2>
+      </div>
 
       {error ? (
-        <p role="alert" className={ERROR_CLASSES}>
+        <p role="alert" className={`${ERROR_CLASSES} m-4`}>
           {error}
         </p>
       ) : hours.length === 0 ? (
-        <p className={MUTED_TEXT_CLASSES}>Todavía no hay horario cargado</p>
+        <p className={`${MUTED_TEXT_CLASSES} px-4 py-4`}>
+          Todavía no hay horario cargado
+        </p>
       ) : (
-        <dl className="max-w-md divide-y divide-hairline rounded-xl border border-hairline bg-white">
+        <dl className="divide-y divide-hairline">
           {DAYS_OF_WEEK.map((day) => {
             // Las franjas llegan ordenadas por día y hora de inicio: una jornada partida queda en orden. Un día
             // de 00:00 a 23:59 se muestra como abierto las 24 horas.

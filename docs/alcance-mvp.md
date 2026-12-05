@@ -723,19 +723,19 @@ Tareas técnicas:
 Dependencias: US-10.1.
 
 #### US-07.6 — Cliente ve su listado de "Mis turnos"
-Como cliente logueado en una empresa, quiero una pantalla con todos mis turnos de esa empresa, filtrable por estado, para tener en un solo lugar lo que reservé.
+Como cliente logueado en una empresa, quiero una pantalla con todos mis turnos de esa empresa, separados en próximos e historial, para tener en un solo lugar lo que reservé.
 
 Es la pantalla base sobre la que se apoyan US-07.7, todo el Paso 8 y el E2E del Paso 12. Hasta esta revisión ninguna historia la construía: se la daba por existente.
 
 Criterios de aceptación:
 - Lista únicamente los turnos del cliente de la sesión, en la empresa de la sesión — dos barreras: el `clientId` del JWT y el `companyId` (US-03.9).
 - Muestra fecha/hora (convertida a hora local desde UTC), servicio, empresa y estado.
-- Permite filtrar por estado (`PENDING`, `COMPLETED`, `CANCELLED`) y distinguir los turnos que fueron reprogramados por `rescheduleCount > 0`.
-- No hay una sección de historial aparte: los `COMPLETED` cumplen esa función ([regla 34](negocio/reglas-negocio.md)).
+- Separa los turnos en dos secciones, sin filtro por estado: **Próximos** (`PENDING`, del más cercano al más lejano) e **Historial** (`COMPLETED` y `CANCELLED`, del más nuevo al más viejo) ([regla 34](negocio/reglas-negocio.md)).
+- Distingue los turnos que fueron reprogramados por `rescheduleCount > 0`.
 
 Tareas técnicas:
 - Backend (Nico): endpoint de listado de turnos del cliente, scoped por `clientId` + `companyId`, con filtro de estado.
-- Frontend (Brune): pantalla "Mis turnos" dentro de `/{slug}` con la tabla y los filtros.
+- Frontend (Brune): pantalla "Mis turnos" dentro de `/{slug}` con las secciones Próximos e Historial.
 
 Dependencias: US-03.6 (sesión de cliente), Paso 2 (`Appointment`). Se puede construir en paralelo con US-07.1–US-07.5 usando turnos seedeados.
 

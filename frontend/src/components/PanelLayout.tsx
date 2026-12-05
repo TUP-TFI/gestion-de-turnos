@@ -1,6 +1,10 @@
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../hooks/useAuth'
-import { SECONDARY_BUTTON_CLASSES } from '../lib/formStyles'
+import {
+  NAV_LINK_ACTIVE_CLASSES,
+  NAV_LINK_CLASSES,
+  SECONDARY_BUTTON_CLASSES,
+} from '../lib/formStyles'
 
 export interface PanelNavItem {
   to: string
@@ -25,19 +29,18 @@ export function PanelLayout({ title, navItems }: PanelLayoutProps) {
   return (
     <div className="min-h-screen bg-surface">
       <header className="border-b border-hairline bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex flex-wrap items-center gap-6">
             <h1 className="text-lg font-semibold text-brand">{title}</h1>
-            <nav className="flex gap-4 text-sm font-medium">
+            {/* Con 7 ítems en mobile hace wrap: no hay menú hamburguesa. */}
+            <nav className="flex flex-wrap gap-1">
               {navItems.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   // Sin `end`: "Servicios" y "Empresas" quedan activos también en su alta y su edición.
                   className={({ isActive }) =>
-                    isActive
-                      ? 'text-brand-dark underline underline-offset-4'
-                      : 'text-muted hover:text-brand'
+                    isActive ? NAV_LINK_ACTIVE_CLASSES : NAV_LINK_CLASSES
                   }
                 >
                   {item.label}

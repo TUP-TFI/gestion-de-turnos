@@ -4,15 +4,17 @@ import { ApiRequestError } from '../api/client'
 import {
   BADGE_CLASSES,
   BADGE_VARIANT_CLASSES,
+  CARD_CLASSES,
+  CARD_HEADER_CLASSES,
   CARD_TITLE_CLASSES,
   COMPANY_BUTTON_CLASSES,
   INPUT_CLASSES,
   LABEL_CLASSES,
   MUTED_TEXT_CLASSES,
   NOTICE_CLASSES,
-  PAGE_TITLE_CLASSES,
   SERVICE_CARD_CLASSES,
   SERVICE_CARD_SELECTED_CLASSES,
+  STEP_NUMBER_CLASSES,
 } from '../lib/formStyles'
 import type {
   Availability,
@@ -109,101 +111,116 @@ export function ServiceSlotPicker({
 
   return (
     <div className="space-y-8">
-      <section className="space-y-4">
-        <h2 className={PAGE_TITLE_CLASSES}>Elegí un servicio</h2>
+      <section className={CARD_CLASSES}>
+        <div className={CARD_HEADER_CLASSES}>
+          <h2 className={`${CARD_TITLE_CLASSES} flex items-center gap-3`}>
+            <span aria-hidden="true" className={STEP_NUMBER_CLASSES}>
+              1
+            </span>
+            Elegí un servicio
+          </h2>
+        </div>
+        <div className="space-y-4 p-4 sm:p-6">
+          {serviceGone && (
+            <p role="status" className={NOTICE_CLASSES}>
+              Ese servicio ya no está disponible. Elegí otro.
+            </p>
+          )}
 
-        {serviceGone && (
-          <p role="status" className={NOTICE_CLASSES}>
-            Ese servicio ya no está disponible. Elegí otro.
-          </p>
-        )}
+          {showSearch && (
+            <div className="max-w-md">
+              <label htmlFor="service-search" className={LABEL_CLASSES}>
+                Buscar servicio
+              </label>
+              <input
+                id="service-search"
+                type="text"
+                enterKeyHint="search"
+                autoComplete="off"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                className={INPUT_CLASSES}
+              />
+            </div>
+          )}
 
-        {showSearch && (
-          <div className="max-w-md">
-            <label htmlFor="service-search" className={LABEL_CLASSES}>
-              Buscar servicio
-            </label>
-            <input
-              id="service-search"
-              type="text"
-              enterKeyHint="search"
-              autoComplete="off"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              className={INPUT_CLASSES}
-            />
-          </div>
-        )}
+          {visibleServices.length === 0 && (
+            <p className={MUTED_TEXT_CLASSES}>
+              No hay servicios que coincidan con "{search.trim()}"
+            </p>
+          )}
 
-        {visibleServices.length === 0 && (
-          <p className={MUTED_TEXT_CLASSES}>
-            No hay servicios que coincidan con "{search.trim()}"
-          </p>
-        )}
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleServices.map((item) => {
+              const isSelected = item.id === service?.id
 
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleServices.map((item) => {
-            const isSelected = item.id === service?.id
-
-            return (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => chooseService(item.id)}
-                  className={`${SERVICE_CARD_CLASSES} ${isSelected ? SERVICE_CARD_SELECTED_CLASSES : 'border-hairline'}`}
-                >
-                  <span className={CARD_TITLE_CLASSES}>{item.name}</span>
-                  {item.description && (
-                    <span className="text-sm text-body">
-                      {item.description}
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => chooseService(item.id)}
+                    className={`${SERVICE_CARD_CLASSES} ${isSelected ? SERVICE_CARD_SELECTED_CLASSES : 'border-hairline'}`}
+                  >
+                    <span className={CARD_TITLE_CLASSES}>{item.name}</span>
+                    {item.description && (
+                      <span className="text-sm text-body">
+                        {item.description}
+                      </span>
+                    )}
+                    <span className="mt-auto flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xl font-semibold text-ink">
+                        {PRICE_FORMAT.format(item.price)}
+                      </span>
+                      <span
+                        className={`${BADGE_CLASSES} ${BADGE_VARIANT_CLASSES.neutral}`}
+                      >
+                        {item.durationMinutes} min
+                      </span>
                     </span>
-                  )}
-                  <span className="mt-auto flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xl font-semibold text-ink">
-                      {PRICE_FORMAT.format(item.price)}
+                    {/* Dentro del botón de la tarjeta: es un span para no anidar dos botones. */}
+                    <span className={COMPANY_BUTTON_CLASSES}>
+                      {isSelected ? '✓ Elegido' : 'Elegir'}
                     </span>
-                    <span
-                      className={`${BADGE_CLASSES} ${BADGE_VARIANT_CLASSES.neutral}`}
-                    >
-                      {item.durationMinutes} min
-                    </span>
-                  </span>
-                  {/* Dentro del botón de la tarjeta: es un span para no anidar dos botones. */}
-                  <span className={COMPANY_BUTTON_CLASSES}>
-                    {isSelected ? '✓ Elegido' : 'Elegir'}
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       </section>
 
-      <section ref={dateSectionRef} className="space-y-4">
-        <h2 className={PAGE_TITLE_CLASSES}>
-          {service
-            ? `Elegí día y horario para ${service.name}`
-            : 'Elegí día y horario'}
-        </h2>
+      <section ref={dateSectionRef} className={CARD_CLASSES}>
+        <div className={CARD_HEADER_CLASSES}>
+          <h2 className={`${CARD_TITLE_CLASSES} flex items-center gap-3`}>
+            <span aria-hidden="true" className={STEP_NUMBER_CLASSES}>
+              2
+            </span>
+            {service
+              ? `Elegí día y horario para ${service.name}`
+              : 'Elegí día y horario'}
+          </h2>
+        </div>
 
-        <SlotPicker
-          timezone={timezone}
-          enabled={service !== null}
-          disabledMessage="Elegí un servicio para ver sus horarios."
-          scope={`${service?.id ?? ''}:${choice}`}
-          queryKey={(day) => queryKey(service?.id ?? '', day)}
-          fetchAvailability={(day) => fetchAvailability(service?.id ?? '', day)}
-          summaryLabel={service?.name ?? ''}
-          actionLabel="Reservar"
-          onSelect={(startDateTime) => {
-            if (service) {
-              onSelect({ service, startDateTime })
-            }
-          }}
-          onAvailabilityError={handleAvailabilityError}
-          dateInputRef={dateInputRef}
-        />
+        <div className="p-4 sm:p-6">
+          <SlotPicker
+            timezone={timezone}
+            enabled={service !== null}
+            disabledMessage="Elegí un servicio para ver sus horarios."
+            scope={`${service?.id ?? ''}:${choice}`}
+            queryKey={(day) => queryKey(service?.id ?? '', day)}
+            fetchAvailability={(day) => fetchAvailability(service?.id ?? '', day)}
+            summaryLabel={service?.name ?? ''}
+            actionLabel="Reservar"
+            onSelect={(startDateTime) => {
+              if (service) {
+                onSelect({ service, startDateTime })
+              }
+            }}
+            onAvailabilityError={handleAvailabilityError}
+            dateInputRef={dateInputRef}
+          />
+        </div>
       </section>
     </div>
   )
