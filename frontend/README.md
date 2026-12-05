@@ -107,9 +107,9 @@ Reglas duras:
 
 ## Convenciones de nombres
 
-- **Componentes:** `PascalCase`, un componente por archivo — `AppointmentCard.tsx`.
-- **Hooks:** prefijo `use` — `useAvailability.ts`.
-- **Funciones de `api/`:** verbo + recurso — `getCompanyServices()`, `createAppointment()`.
+- **Componentes:** `PascalCase`, un componente por archivo — `CompanyBand.tsx`.
+- **Hooks:** prefijo `use` — `useBusinessHours.ts`.
+- **Funciones de `api/`:** verbo + recurso — `listServices()`, `createAppointment()`.
 - **Tipos:** `PascalCase` en inglés, alineados al diccionario de datos — `Appointment`, `AppointmentStatus`.
 - **Tests:** `<archivo>.test.tsx` junto al archivo que testean.
 

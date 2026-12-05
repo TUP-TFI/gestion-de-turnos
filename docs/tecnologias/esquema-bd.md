@@ -310,7 +310,7 @@ CREATE INDEX idx_appointment_pending_start
 
 > 📌 **`end_date_time` es una columna común, no generada.** La expresión `timestamptz + interval` es `STABLE` en PostgreSQL (depende de la zona horaria de sesión), y las columnas generadas exigen expresiones `IMMUTABLE`. La escribe la capa de servicio en el alta y en cada reprogramación: `start.plus(Duration.ofMinutes(durationMinutesSnapshot))`.
 
-> 📌 **La constraint de exclusión no reemplaza al lock pesimista**, lo respalda. El lock produce un mensaje de negocio claro ("ese horario ya fue tomado"); la constraint garantiza que ningún camino del código —un job, una migración, un `INSERT` manual— pueda romper la invariante. Hibernate no la conoce, así que su violación llega como `ConstraintViolationException` y se mapea a **HTTP 409** en el `@RestControllerAdvice`.
+> 📌 **La constraint de exclusión no reemplaza al lock pesimista**, lo respalda. El lock produce un mensaje de negocio claro ("ese horario ya fue tomado"); la constraint garantiza que ningún camino del código —un job, una migración, un `INSERT` manual— pueda romper la invariante. Hibernate no la conoce, así que su violación llega como `DataIntegrityViolationException` (Spring envuelve el error de la base), y `GlobalExceptionHandler` la responde como **409 `SLOT_UNAVAILABLE`**.
 
 ### 2.9 `notification`
 

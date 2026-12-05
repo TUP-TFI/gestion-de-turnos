@@ -62,7 +62,7 @@ Dos barreras, no una:
    → Actúa aunque el código falle: un job, una migración, un INSERT manual.
 ```
 
-Se bloquea la fila de `company` porque el turno a crear todavía no existe y no hay fila propia que bloquear. La violación de la constraint llega a la aplicación como `ConstraintViolationException` y se mapea a **HTTP 409** en el manejador centralizado de errores.
+Se bloquea la fila de `company` porque el turno a crear todavía no existe y no hay fila propia que bloquear. La violación de la constraint llega a la aplicación como `DataIntegrityViolationException` (Spring envuelve el error de la base), y el manejador centralizado (`GlobalExceptionHandler`) la responde como **409 `SLOT_UNAVAILABLE`**.
 
 ### 🎨 Frontend & Interfaz de Usuario
 * **Librería/Framework:** React

@@ -528,7 +528,7 @@ El DDL de referencia está en [esquema-bd.md](../docs/tecnologias/esquema-bd.md)
 
 - **Endpoints:** REST en inglés, sustantivos en plural, bajo el prefijo del rol — `GET /api/company/services`. Las acciones van como `POST /{id}/accion` (`/cancel`, `/deactivate`). Versionado a definir.
 - **Clases:** `<Feature>Controller`, `<Feature>Service`, `<Feature>Repository`.
-- **DTOs:** `CreateAppointmentRequest`, `AppointmentResponse`.
+- **DTOs:** `<Algo>Request` y `<Algo>Response` — `BookAppointmentRequest`, `AdminAppointmentResponse`.
 - **Tests:** `<ClaseTesteada>Test` para unitarios, `<ClaseTesteada>IT` para integración.
 - **Métodos de test:** nombre descriptivo del caso, en inglés.
 
@@ -543,7 +543,7 @@ El DDL de referencia está en [esquema-bd.md](../docs/tecnologias/esquema-bd.md)
 **Integración** — `@SpringBootTest` sobre repositories y flujos completos. Puntos clave a cubrir, que no se pueden validar con un test unitario:
 
 - El **lock pesimista** en la reserva concurrente.
-- La **constraint de exclusión**: dos `INSERT` superpuestos deben terminar en `ConstraintViolationException` mapeada a 409.
+- La **constraint de exclusión**: dos `INSERT` superpuestos deben fallar en la base, y la API responder `409 SLOT_UNAVAILABLE`.
 - Los **índices únicos parciales** de email: mismo email en dos empresas distintas debe pasar; repetido en la misma empresa debe fallar.
 - Las **FK compuestas**: un turno que apunta a un servicio de otra empresa debe ser rechazado por la base.
 
