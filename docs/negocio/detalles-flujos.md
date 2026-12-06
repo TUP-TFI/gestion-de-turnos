@@ -82,7 +82,7 @@ Al loguearse ve `/company/dashboard`, con navegación a: Inicio, Turnos, Cliente
 
 #### CRUD de Servicios y baja con turnos pendientes
 
-Al desactivar un servicio, si tiene turnos futuros asociados, la opción más simple es la mejor: el servicio deja de estar disponible para nuevas reservas, pero los turnos ya reservados no se tocan — se atienden con normalidad, como si el servicio siguiera activo para esos casos puntuales. Esto evita tener que avisar a cada cliente avisando que "su servicio fue dado de baja", porque nadie pierde su turno. Si el admin específicamente quiere cancelar esos turnos, lo hace como una acción aparte, turno por turno, desde el turnero — no como consecuencia automática de dar de baja el servicio. Igual tiene sentido un `confirm` antes de desactivar, mostrando cuántos turnos futuros tiene ese servicio.
+Al desactivar un servicio, si tiene turnos futuros asociados, la opción más simple es la mejor: el servicio deja de estar disponible para nuevas reservas, pero los turnos ya reservados no se tocan — se atienden con normalidad, como si el servicio siguiera activo para esos casos puntuales. Esto evita tener que avisar a cada cliente avisando que "su servicio fue dado de baja", porque nadie pierde su turno. Si el admin específicamente quiere cancelar esos turnos, lo hace como una acción aparte, turno por turno, desde el turnero — no como consecuencia automática de dar de baja el servicio. Antes de desactivar, el panel pide confirmación y muestra cuántos turnos futuros tiene ese servicio.
 
 > **Editar precio o duración de un servicio tampoco toca los turnos ya reservados.** Cada turno guarda su propia copia del precio y la duración con que fue reservado. Sin esa copia, subir la duración de "Corte" de 30 a 60 minutos alargaría retroactivamente todos los turnos de "Corte" ya agendados y los haría superponerse entre sí: la agenda se rompería sola, sin que nadie hubiera tocado un turno.
 
@@ -98,6 +98,8 @@ No es un listado de turnos, es la configuración general de disponibilidad. El a
 | Domingo | — sin configurar (cerrado) — | | |
 
 Se admiten **varias franjas para el mismo día** (jornada partida, como en el ejemplo), siempre que no se superpongan entre sí. Un día sin ninguna franja cargada significa que no se atiende ese día.
+
+Para cerrar a medianoche, la franja termina a las 23:59, que el sistema toma como las 24:00: una franja de 18:00 a 23:59 con turnos cada 30 minutos ofrece el de las 23:30. Un día **abierto las 24 horas** es la franja de 00:00 a 23:59, y el panel lo ofrece como una casilla. Una franja que cruza la medianoche (por ejemplo, de 20:00 a 02:00) queda fuera del MVP.
 
 El CRUD acá es sobre esas filas: crear un rango para un día, editarlo, o eliminarlo. No se cargan turnos ni horarios sueltos a mano — esta configuración es el insumo que el sistema usa después para calcular disponibilidad.
 
@@ -128,14 +130,14 @@ El sistema no guarda una tabla de "horarios disponibles"; la calcula al vuelo ca
 3. Convierte cada candidato a un instante UTC usando la **zona horaria de la empresa** (`company.timezone`), no la del servidor. Sin esto, el mismo código desplegado en Render —que corre en UTC— ofrecería horarios corridos tres horas.
 4. Para cada candidato, calcula el rango que ocuparía el servicio elegido (ej. eligiendo 10:00 → ocuparía 10:00 a 11:30) y descarta el que se pase del cierre de la franja.
 5. Descarta los candidatos cuyo rango se superpone con un turno ya reservado en esa franja.
-6. Descarta los que no cumplen la anticipación mínima configurada, y los que ya pasaron.
+6. Descarta los que no cumplen la anticipación mínima configurada, los que superan la anticipación máxima y los que ya pasaron.
 7. Devuelve al frontend solo los horarios de inicio que quedan libres para ese servicio puntual.
 
 Por eso un servicio corto (ej. "Corte", 30 min) puede tener disponible un horario que un servicio largo (ej. "Color", 90 min) no puede ocupar, aunque ambos usen la misma configuración de horarios.
 
 #### Clientes
 
-Vista de **solo lectura** con los clientes registrados en esa empresa, buscable por nombre, teléfono o email. No es un CRUD: las cuentas de cliente las crea el propio cliente al registrarse en la página pública, y el admin no las edita ni las da de baja. Su función es alimentar el desplegable de vinculación al cargar un turno manual (ver abajo).
+Vista de **solo lectura** con los clientes registrados en esa empresa, buscable por nombre, teléfono o email. No es un CRUD: las cuentas de cliente las crea el propio cliente al registrarse en la página pública, y el admin no las edita ni las da de baja. Su función es alimentar el buscador de clientes al cargar un turno manual (ver abajo).
 
 Como toda consulta del panel, está acotada al `companyId` de la sesión: un admin nunca ve clientes de otra empresa.
 
@@ -194,15 +196,15 @@ La página pública (`plataforma.com/{slug}`) es visible sin login: cualquiera v
 
 ### 7.5 Mis turnos, cancelación y reprogramación
 
-"Mis turnos" es una tabla simple: fecha, servicio, estado y acciones (cancelar y reprogramar). No hay una sección de historial aparte — un job programado pasa los turnos a `COMPLETED` automáticamente una vez que terminaron, es decir cuando su `endDateTime` ya pasó (los `CANCELLED` quedan como están), y la tabla se ordena/filtra por estado; los `COMPLETED` cumplen la función de historial.
+"Mis turnos" tiene dos secciones. **Próximos** muestra los turnos `PENDING`, del más cercano al más lejano, cada uno con su fecha, hora, servicio, precio y las acciones que se pueden usar (cancelar y reprogramar). **Historial** muestra los `COMPLETED` y `CANCELLED`, del más nuevo al más viejo, sin acciones. Un job programado pasa los turnos a `COMPLETED` automáticamente una vez que terminaron, es decir cuando su `endDateTime` ya pasó (los `CANCELLED` quedan como están), y así pasan de Próximos al Historial.
 
 - **Cancelar:** disponible hasta el plazo configurado antes del turno (inicialmente 3 horas). El turno pasa a estado `CANCELLED` y se muestra en gris, sin acción de reactivación desde ahí. Queda registrado quién canceló y cuándo.
 - **Reprogramar:** dentro del mismo plazo, el cliente elige un nuevo horario disponible; se actualiza el mismo registro de turno (no se crea uno nuevo), guardando la fecha anterior y sumando uno a su contador de reprogramaciones. **El turno sigue en estado `PENDING`.**
-- **Límite de reprogramaciones:** cada turno puede reprogramarse hasta el máximo configurado (inicialmente **2 veces**). Alcanzado el tope, el botón queda deshabilitado con la leyenda correspondiente y el cliente debe contactar al negocio.
-- **Pasado el plazo**, el cliente ya no puede autogestionar el cambio desde "Mis turnos" — el botón queda deshabilitado. Si necesita cancelar igual, contacta al negocio por fuera del sistema (WhatsApp, teléfono); ahí es el admin quien cancela desde su turnero (sin restricción horaria), liberando el horario automáticamente para que otra persona lo reserve. El mismo mecanismo aplica para los turnos cargados manualmente sin cuenta (ver 7.3).
+- **Límite de reprogramaciones:** cada turno puede reprogramarse hasta el máximo configurado (inicialmente **2 veces**). Alcanzado el tope, el botón de reprogramar deja de aparecer, se muestra el motivo y el cliente debe contactar al negocio.
+- **Pasado el plazo**, el cliente ya no puede autogestionar el cambio desde "Mis turnos" — los botones dejan de aparecer y en su lugar se muestra el motivo. Si necesita cancelar igual, contacta al negocio por fuera del sistema (WhatsApp, teléfono); ahí es el admin quien cancela desde su turnero (sin restricción horaria), liberando el horario automáticamente para que otra persona lo reserve. El mismo mecanismo aplica para los turnos cargados manualmente sin cuenta (ver 7.3).
 - **Anticipación mínima para reservar:** no se puede reservar un turno con menos de la anticipación configurada (inicialmente **30 minutos**) sobre el horario elegido, además de no dejar reservar en horarios ya pasados. Evita reservas de último segundo que el negocio no llega a ver a tiempo.
 
-> **Por qué reprogramar no es un estado:** el modelo llevaba antes un estado `RESCHEDULED`, que mezclaba dos cosas distintas — el ciclo de vida del turno (pendiente → completado / cancelado) y un evento que le ocurrió. Traía dos problemas concretos: un turno reprogramado que ya había pasado se convertía en `COMPLETED` y perdía el dato de que había sido reprogramado; y, con un tope de dos reprogramaciones, el estado no alcanzaba para saber cuántas se llevaban usadas. Con un contador, el turno sigue siendo `PENDING` —que es lo que realmente es—, el filtro de "reprogramados" en esta pantalla sigue funcionando, y el dato sobrevive a la transición a `COMPLETED`.
+> **Por qué reprogramar no es un estado:** el modelo llevaba antes un estado `RESCHEDULED`, que mezclaba dos cosas distintas — el ciclo de vida del turno (pendiente → completado / cancelado) y un evento que le ocurrió. Traía dos problemas concretos: un turno reprogramado que ya había pasado se convertía en `COMPLETED` y perdía el dato de que había sido reprogramado; y, con un tope de dos reprogramaciones, el estado no alcanzaba para saber cuántas se llevaban usadas. Con un contador, el turno sigue siendo `PENDING` —que es lo que realmente es—, el filtro de "reprogramados" de la agenda del admin sigue funcionando, y el dato sobrevive a la transición a `COMPLETED`.
 
 ---
 
@@ -213,7 +215,7 @@ El canal es **Click to Chat**: un link `https://wa.me/<número>?text=<mensaje>` 
 El back solo da los datos (teléfono, servicio, fecha y zona de la empresa), y el front arma el link.
 
 **Quién avisa y cuándo:**
-- **Admin, desde su panel:** "WhatsApp" en los turnos de la agenda, y "Avisar por WhatsApp" en el aviso que aparece al cancelar o al cargar un turno. El mensaje cambia según el turno: confirmado, reprogramado (con la fecha nueva) o cancelado por la empresa (con el motivo). Los completados y los que canceló el propio cliente no tienen aviso.
+- **Admin, desde su panel:** "WhatsApp" en los turnos de la agenda, y "Avisar por WhatsApp" en el aviso que aparece al cancelar o al cargar un turno. El mensaje cambia según el turno: confirmado, reprogramado (con la fecha nueva) o cancelado por la empresa (con el motivo), este último solo mientras la fecha del turno no pasó. Los completados y los que canceló el propio cliente no tienen aviso.
 - **Superadmin, al desactivar una empresa:** ve la lista de los turnos cancelados por la baja que todavía no pasaron, con un link por cliente. La lista no registra a quién ya se avisó.
 - **Superadmin, al dar de alta una empresa o reenviar la activación:** manda el link de activación al admin. El link lleva el token: solo lo recibe el superadmin, y no se escribe en el log.
 

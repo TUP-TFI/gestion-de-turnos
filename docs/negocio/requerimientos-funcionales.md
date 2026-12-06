@@ -21,7 +21,7 @@
 - Personalización básica de su página pública (logo, color).
 - Ver turnero/agenda de su empresa, filtrable por estado, por origen (reservado online / cargado manualmente) y por reprogramados.
 - Avisarle a un cliente por WhatsApp la confirmación, la reprogramación o la cancelación de su turno, con el mensaje ya armado.
-- **Ver el listado de clientes de su empresa**, con búsqueda por nombre, teléfono o email. Es una vista de solo lectura: alimenta el desplegable de vinculación al cargar un turno manual.
+- **Ver el listado de clientes de su empresa**, con búsqueda por nombre, teléfono o email. Es una vista de solo lectura: alimenta el buscador de clientes al cargar un turno manual.
 - Reservar un turno manualmente: si el cliente tiene cuenta, vincularlo buscándolo y seleccionándolo desde ese listado; si no tiene cuenta, cargar sus datos sueltos (nombre, teléfono).
 - Cancelar cualquier turno pendiente de su empresa (reservado online o cargado manualmente), sin restricción horaria, con un motivo opcional. En el MVP el admin no reprograma: para mover un turno, lo cancela y carga uno nuevo.
 - Ver "Mi página pública" (solo lectura, se arma sola con lo que carga acá).
@@ -30,7 +30,7 @@
 - Registro/login, dentro de la página pública de una empresa puntual.
 - Ver la página pública de una empresa (servicios y disponibilidad) sin necesidad de login.
 - Reservar un turno (requiere estar logueado como cliente de esa empresa), respetando la anticipación mínima permitida.
-- Ver "Mis turnos" (listado propio de esa empresa), filtrable por estado y distinguiendo los turnos que fueron reprogramados.
+- Ver "Mis turnos" (listado propio de esa empresa), separado en próximos e historial y distinguiendo los turnos que fueron reprogramados.
 - Cancelar un turno propio, dentro del plazo permitido.
 - Reprogramar un turno propio, dentro del plazo permitido y hasta el máximo de reprogramaciones configurado.
 - Recibir por WhatsApp el aviso que manda el negocio ante confirmación, cancelación o reprogramación de sus turnos.
@@ -40,7 +40,7 @@
 - Interpretación de todas las horas de pared de la agenda contra la zona horaria de la empresa (`company.timezone`), nunca contra la del servidor.
 - Control de superposición de turnos con locking pesimista sobre la fila de la empresa (evita doble reserva concurrente), respaldado por una constraint de exclusión en la base de datos.
 - Registro del precio y la duración del servicio en el propio turno al momento de reservar, para que editar el catálogo no altere turnos ya confirmados.
-- Validación de anticipación mínima, de plazo máximo de cancelación/reprogramación y de máximo de reprogramaciones, tomando los tres valores de la configuración global.
+- Validación de anticipación mínima y máxima para reservar, de plazo máximo de cancelación/reprogramación y de máximo de reprogramaciones, tomando los cuatro valores de la configuración global.
 - Aislamiento multi-tenant: toda consulta de datos de una empresa exige el `companyId` de la sesión, y la base impide por integridad referencial que un turno mezcle entidades de dos empresas distintas.
 - Avisos por WhatsApp con Click to Chat ante reserva confirmada, cancelación y reprogramación: el admin abre desde su panel un link con el mensaje armado y lo envía. El sistema no envía mensajes ni registra si salieron.
 - Cancelación automática de turnos pendientes cuando una empresa se desactiva, con una lista para que el superadmin avise por WhatsApp a cada cliente afectado.

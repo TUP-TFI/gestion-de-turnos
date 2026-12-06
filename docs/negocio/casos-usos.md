@@ -23,12 +23,12 @@ El cliente entra a la página pública de una empresa, elige un servicio, ve los
 ### UC5 - Cancelar o reprogramar un turno propio
 **Actor:** Cliente
 
-Desde "Mis turnos", dentro del plazo permitido, el cliente cancela (el turno queda marcado como cancelado, visible en gris, sin reactivación posible) o reprograma. Al reprogramar se actualiza el mismo turno con la nueva fecha, conservando la anterior e incrementando su contador de reprogramaciones; el turno sigue en estado `PENDING`. Si ya alcanzó el máximo configurado de reprogramaciones, el botón queda deshabilitado y debe contactar al negocio.
+Desde "Mis turnos", dentro del plazo permitido, el cliente cancela (el turno queda marcado como cancelado, visible en gris, sin reactivación posible) o reprograma. Al reprogramar se actualiza el mismo turno con la nueva fecha, conservando la anterior e incrementando su contador de reprogramaciones; el turno sigue en estado `PENDING`. Si ya alcanzó el máximo configurado de reprogramaciones, ya no ve la opción de reprogramar, la pantalla le muestra el motivo y debe contactar al negocio.
 
 ### UC6 - El negocio cancela un turno
 **Actor:** Admin de empresa
 
-Desde el turnero de su panel, el admin cancela un turno (reservado online o cargado manualmente) sin restricción horaria, registrando el motivo. El sistema deja asentado quién canceló y cuándo, y el horario queda libre. Para que el cliente se entere, el admin le avisa por WhatsApp desde la agenda, con el mensaje ya armado y el motivo incluido.
+Desde el turnero de su panel, el admin cancela un turno (reservado online o cargado manualmente) sin restricción horaria, con un motivo opcional. El sistema deja asentado quién canceló y cuándo, y el horario queda libre. Para que el cliente se entere, el admin le avisa por WhatsApp desde la agenda, con el mensaje ya armado y el motivo incluido.
 
 ### UC7 - Desactivar una empresa
 **Actor:** Superadmin

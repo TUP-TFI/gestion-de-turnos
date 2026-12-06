@@ -117,6 +117,7 @@ Las reglas están en [`AGENTS.md`](../../AGENTS.md), en la raíz del repo, y val
 | :--- | :--- |
 | **Docker / Docker Compose** | PostgreSQL local (`backend/docker-compose.yml`) e imagen del backend para Render. |
 | **Testcontainers** | PostgreSQL real y descartable para los tests de integración, en local y en CI. |
+| **Playwright** | Test de punta a punta de la reserva, contra el back local. No corre en CI. |
 | **Spotless** | Formato del código Java, verificado en CI. |
 | **ESLint** | Linter del frontend, verificado en CI. |
 | **Maven Wrapper (`./mvnw`)** | Build del backend sin instalar Maven. |
