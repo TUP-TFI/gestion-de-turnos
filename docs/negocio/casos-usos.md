@@ -68,6 +68,6 @@ Desde su panel, el superadmin modifica la anticipación mínima para reservar, e
 ### UC14 - Recuperar la contraseña
 **Actor:** Admin de empresa / Cliente
 
-> **Fuera del MVP:** quedó pospuesto (US-03.7 y US-03.8 de `docs/alcance-mvp.md`). Mientras tanto, un admin sin acceso pide ayuda al superadmin.
+> **Fuera del MVP:** quedó pospuesto (US-03.7 y US-03.8 de `docs/alcance-mvp.md`). Mientras tanto, nadie puede recuperar su contraseña: ni el admin ni el cliente.
 
 Desde la pantalla de login, el usuario solicita recuperar su contraseña. El sistema emite un token de un solo uso con vencimiento y le llega el link. Al abrir el link, define una contraseña nueva y el token queda sellado como usado. Un link vencido o ya utilizado no permite el cambio y hay que solicitar uno nuevo.
