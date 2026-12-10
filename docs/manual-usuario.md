@@ -262,13 +262,13 @@ El menú tiene siete secciones: **Inicio**, **Turnos**, **Clientes**, **Servicio
 
 ### 6.2 Agenda de turnos
 
-En **Turnos** está la agenda del negocio. Se puede filtrar por:
+En **Turnos** está la agenda del negocio. Al abrirla muestra solo los turnos confirmados. Se puede filtrar por:
 
-- **Estado:** **Confirmado**, **Completado** o **Cancelado**.
+- **Estado:** **Confirmado**, **Completado**, **Cancelado** o **Todos**.
 - **Origen:** **Online**, si lo reservó el cliente, o **Manual**, si lo cargó el administrador.
 - **Reprogramado:** **Sí** o **No**.
 
-**Limpiar filtros** vuelve a mostrar todos los turnos.
+**Limpiar filtros** vuelve a la vista inicial, con los turnos confirmados.
 
 Cada fila muestra la fecha y la hora, el servicio, el cliente con su teléfono, el origen, el estado y el precio. Un turno reprogramado muestra también su horario anterior. Uno cancelado muestra quién lo canceló y el motivo, si lo hay.
 
