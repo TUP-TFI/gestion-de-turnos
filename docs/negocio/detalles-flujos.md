@@ -13,7 +13,7 @@ El admin de empresa **no se autoregistra**: su cuenta la crea el superadmin al d
 
 Al abrirlo, el admin ve un formulario de "definí tu contraseña"; al confirmarla, el `User` pasa de `PENDING_ACTIVATION` a `ACTIVE`, el token se sella con `usedAt` (garantizando el uso único) y ya puede loguearse normalmente. Si el token vence sin usarse, el superadmin puede reenviarlo desde el detalle de la empresa: eso invalida los tokens de activación anteriores de ese usuario y emite uno nuevo.
 
-El mismo mecanismo, con `type = PASSWORD_RESET` y vencimiento de 1 hora, cubriría el flujo de "olvidé mi contraseña" que el propio usuario dispara desde el login. *Quedó fuera del MVP (pospuesto): mientras tanto, un admin sin acceso pide ayuda al superadmin.*
+El mismo mecanismo, con `type = PASSWORD_RESET` y vencimiento de 1 hora, cubriría el flujo de "olvidé mi contraseña" que el propio usuario dispara desde el login. *Quedó fuera del MVP (pospuesto): mientras tanto, nadie puede recuperar su contraseña. El reenvío del link de activación solo sirve mientras el admin no activó su cuenta.*
 
 **Login/registro por empresa** (dentro de `plataforma.com/{slug}`): exclusivo para el cliente que quiere sacar un turno en esa empresa — no lo usa nadie del lado del negocio. El cliente se registra o inicia sesión con email y contraseña, siempre en el contexto de esa empresa puntual. El JWT que recibe incluye `companyId` fijo a esa empresa — ese token solo sirve para operar dentro de esa página pública. Si el mismo email ya está registrado como cliente de otra empresa, no hay conflicto: son cuentas independientes, la unicidad de email es por empresa, no global.
 
