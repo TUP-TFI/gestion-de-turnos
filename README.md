@@ -31,6 +31,9 @@ La documentación está dividida según su ciclo de vida: en `docs/` vive **el q
 - [Backend](backend/README.md) — estructura de paquetes, regla de capas, endpoints, testing, seeds.
 - [Frontend](frontend/README.md) — estructura de carpetas, regla de capas, testing.
 
+### Uso
+- [Manual de usuario](docs/manual-usuario.md) — cómo usar el sistema según el rol: superadmin, administrador de empresa y cliente.
+
 ### Plan
 - [Alcance del MVP](docs/alcance-mvp.md) — historias implementadas, recortes y lo que quedó fuera del MVP.
 - [Contratos de la API](docs/contratos-api.md) — endpoints y decisiones acordadas entre front y back.
