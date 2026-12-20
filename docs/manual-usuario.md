@@ -69,7 +69,7 @@ Así se usa el sistema desde que se da de alta un negocio hasta que atiende su p
 
 ## 2. Cómo probarlo
 
-El sistema está publicado en https://gestion-de-turnos-eight.vercel.app. Tiene cargados datos de demostración: dos negocios, Barbería Central y Estética Lumina, con servicios, horarios, feriados, clientes y turnos en todos los estados.
+El sistema está publicado en https://gestion-de-turnos-eight.vercel.app. Tiene cargados datos de demostración: dos negocios, Barbería Central y Estética Lumina, con servicios, horarios, clientes y turnos en todos los estados.
 
 Los usuarios de demostración están en el Anexo A del informe. Las contraseñas se entregan por separado.
 
