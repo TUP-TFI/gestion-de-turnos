@@ -27,6 +27,10 @@ La documentación está dividida según su ciclo de vida: en `docs/` vive **el q
 
 ## 3. Documentación
 
+### Entrega final
+- [Informe final](docs/informe-final.pdf) — problema, alcance, arquitectura, implementación, pruebas y conclusiones (PDF).
+- [Video de presentación](https://drive.google.com/file/d/1GownePiMzwVrl0_oINEEf4Bd9i49VTJ4/view) — presentación del proyecto y demo del sistema, en inglés.
+
 ### Proyectos
 - [Backend](backend/README.md) — estructura de paquetes, regla de capas, endpoints, testing, seeds.
 - [Frontend](frontend/README.md) — estructura de carpetas, regla de capas, testing.
@@ -78,7 +82,7 @@ Para la demo, sumando `APP_SEED_DEMO_DATA=true` al arrancar el backend se cargan
 
 ## 7. Estado del proyecto
 
-**MVP implementado.** Están todas las historias del [alcance del MVP](docs/alcance-mvp.md): empresas y superadmin, servicios y horarios, página pública, reserva, cancelación y reprogramación, turnero del admin con carga manual, avisos por WhatsApp y jobs automáticos. También los tests (unitarios, de integración y de punta a punta) y los datos de demo. Falta la entrega final: informe y video.
+**MVP implementado.** Están todas las historias del [alcance del MVP](docs/alcance-mvp.md): empresas y superadmin, servicios y horarios, página pública, reserva, cancelación y reprogramación, turnero del admin con carga manual, avisos por WhatsApp y jobs automáticos. También los tests (unitarios, de integración y de punta a punta) y los datos de demo. El informe y el video están en [Entrega final](#entrega-final).
 
 **Limitaciones conocidas:** el sistema no envía avisos solo (los manda una persona con Click to Chat), no hay recuperación de contraseña, y un turno tiene un solo servicio. Los recortes y su motivo están en el [alcance del MVP](docs/alcance-mvp.md).
 

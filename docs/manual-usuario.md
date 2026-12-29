@@ -71,7 +71,7 @@ Así se usa el sistema desde que se da de alta un negocio hasta que atiende su p
 
 El sistema está publicado en https://gestion-de-turnos-eight.vercel.app. Tiene cargados datos de demostración: dos negocios, Barbería Central y Estética Lumina, con servicios, horarios, clientes y turnos en todos los estados.
 
-Los usuarios de demostración están en el Anexo A del informe. Las contraseñas se entregan por separado.
+Los usuarios de demostración están en el Anexo A del [informe final](informe-final.pdf). Las contraseñas se entregan por separado.
 
 | Para probar… | Ingresá con | Dónde |
 |---|---|---|
@@ -80,6 +80,8 @@ Los usuarios de demostración están en el Anexo A del informe. Las contraseñas
 | La reserva, la cancelación y la reprogramación | Un cliente de Barbería Central | `/barberia-central` |
 
 Sugerencia: reservá un turno como cliente y después buscalo en la agenda del administrador.
+
+Para ver el sistema en uso antes de probarlo, está el [video de presentación](https://drive.google.com/file/d/1GownePiMzwVrl0_oINEEf4Bd9i49VTJ4/view), en inglés.
 
 ## 3. Antes de empezar
 
